@@ -1186,7 +1186,7 @@ class Component extends DCLogic {
     } else {
       const body = this.buildPieces(chunks.flatMap((c, j) => j === ci ? [] : c.ps));
       let pre = text.slice(P.base, P.base + P.vs); const suf = text.slice(P.base + P.ve, P.base + P.len);
-      if (!P.ref && !/\[screen\]|\*\s?screen\b/i.test(pre + suf)) pre = '*SCREEN ' + pre;
+      if (!P.ref && !/\[screen\]|\*\s?screen/i.test(pre + suf)) pre = '*SCREEN ' + pre;
       nt = text.slice(0, P.base) + pre + body + suf + text.slice(P.base + P.len);
     }
     const label = 'Slide ' + (((this.slides || []).findIndex(s => s.key === pi + ':' + ci)) + 1), dts = (this.slides || []).find(s => s.key === pi + ':' + ci), dti = dts ? dts.tIndex : 0;
@@ -1636,7 +1636,7 @@ class Component extends DCLogic {
       if (!plain.trim()) continue;
       const imk = plain.match(/^\s*\[\[\s*Image\s+(\d+)\s*\]\]\s*$/i);
       if (imk) { out.push({ ref: '', chars: [], image: +imk[1] - 1, lines: [li], base, len: raw.length, vs: 0, ve: 0 }); pending = null; orphan = null; continue; }
-      const sm = plain.match(/\[screen\]|\*\s?screen\b/i);
+      const sm = plain.match(/\[screen\]|\*\s?screen/i);
       if (sm) {
         const i = sm.index; chars = chars.slice(0, i).concat(chars.slice(i + sm[0].length));
         chars = this.trimChars(this.stripMarks(chars)); if (chars.length) out.push({ ref: '', chars, lines: [li], base, len: raw.length, ...this.span(chars) });
@@ -2237,7 +2237,7 @@ class Component extends DCLogic {
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     // A *SCREEN marker is machinery too, so it fades like the ** do.
     const scr = seg => {
-      const re = /\[screen\]|\*\s?screen\b/ig; let o = '', i = 0, m;
+      const re = /\[screen\]|\*\s?screen/ig; let o = '', i = 0, m;
       while ((m = re.exec(seg))) { o += esc(seg.slice(i, m.index)) + '<span style="color:rgba(0,0,0,0.15)">' + esc(m[0]) + '</span>'; i = m.index + m[0].length; }
       return o + esc(seg.slice(i));
     };
