@@ -24,7 +24,7 @@
   <header style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:24px; padding:36px max(40px, calc((100vw - 1400px) / 2)) 28px; border-bottom:1px solid #000; background:#fff;">
     <div style="display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; align-items:center; gap:12px; font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.22em; text-transform:uppercase;"><img src="assets/ray-mark-000000.png" alt="" style="display:block; width:18px; height:18px;"><span>Futures Church</span></div>
-      <h1 style="margin:0; font-family:var(--font-display); font-weight:200; font-size:48px; line-height:1;">Scripture <span style="font-family:var(--font-grotesque); font-weight:300; text-transform:uppercase;">screens</span></h1>
+      <h1 style="margin:0; font-family:var(--font-display); font-weight:200; font-size:48px; line-height:1;">Sermon <span style="font-family:var(--font-grotesque); font-weight:300; text-transform:uppercase;">slides</span></h1>
     </div>
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
       <span style="font-size:14px; color:#555;">{{ summary }}</span>
@@ -84,7 +84,7 @@
         <button onClick="{{ openFile }}" style="display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:100%; box-sizing:border-box; padding:18px 22px; border:2px dashed {{ uploadBorder }}; border-radius:14px; background:{{ uploadBg }}; color:#fff; text-align:left; cursor:pointer; animation:{{ uploadAnim }}; transition:transform 150ms ease-out, opacity 150ms ease-out;" style-hover="opacity:0.92;" style-active="transform:scale(0.98);">
           <span style="font-family:var(--font-display); font-weight:200; font-size:30px; line-height:1.05;">Upload your <span style="font-family:var(--font-grotesque); font-weight:300; text-transform:uppercase; color:#ffff5f;">sermon doc</span> here</span>
           <span style="font-family:var(--font-sans); font-size:15px; line-height:1.4; color:#fff;">Click to choose a file, or drop it anywhere on this page.</span>
-          <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#fff;">Word, PDF or text files</span>
+          <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#fff;">Word, Pages, PDF or text files</span>
         </button>
         <button onClick="{{ openExample }}" style="align-self:flex-start; margin-top:4px; padding:6px 14px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:12px; cursor:pointer; transition:opacity 150ms ease-out, transform 150ms ease-out;" style-hover="opacity:0.88;" style-active="transform:scale(0.97);">See example</button>
         </sc-if><button onClick="{{ toggleStep3 }}" aria-expanded="{{ open3 }}" style="margin-top:20px; align-self:stretch; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:0; border:none; background:none; cursor:pointer; text-align:left;" style-hover="opacity:0.9;"><span style="align-self:flex-start; display:inline-flex; align-items:center; padding:8px 20px; border:1px solid #000; border-radius:999px; background:#5d1fec; color:#fff; font-family:var(--font-grotesque); font-size:18px; letter-spacing:0.2em; text-transform:uppercase; box-shadow:0 2px 0 #000; white-space:nowrap; flex:none;">Step 3</span><span style="flex:none; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:1px solid #000; border-radius:50%; background:#fff; transform:{{ chev3 }}; transition:transform 160ms ease-out;"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><sc-if value="{{ closed3 }}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 100%; font-family:var(--font-display); font-weight:300; font-size:22px; line-height:1.1; color:#000;">Check your words</span></sc-if></button><sc-if value="{{ open3 }}" hint-placeholder-val="{{ false }}">
@@ -301,7 +301,7 @@
       <div style="display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; max-width:760px; padding:clamp(32px, 6vw, 56px); border:3px dashed #ffff5f; border-radius:24px; text-align:center;">
         <span style="font-family:var(--font-display); font-weight:200; font-size:clamp(32px, 5vw, 56px); line-height:1.05; color:#fff;">Drop your <span style="font-family:var(--font-grotesque); font-weight:300; text-transform:uppercase; color:#ffff5f;">sermon doc</span> anywhere</span>
         <span style="font-family:var(--font-sans); font-size:17px; line-height:1.4; color:#fff;">Let go and we will read it. You do not need to aim for the upload box.</span>
-        <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#ffff5f;">Word, PDF or text files</span>
+        <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#ffff5f;">Word, Pages, PDF or text files</span>
       </div>
     </div>
   </sc-if>
@@ -569,7 +569,7 @@ class Component extends DCLogic {
       else if (ext === 'odt') text = await this.readOdt(f);
       else if (ext === 'rtf') text = this.readRtf(await f.text());
       else if (ext === 'html' || ext === 'htm') text = this.readHtml(await f.text());
-      else if (ext === 'pages') throw new Error('Pages files can’t be read in the browser. In Pages, choose File › Export To › Word, then upload the .docx.');
+      else if (ext === 'pages') text = await this.readPages(f);
       else if (ext === 'doc') throw new Error('Old .doc files aren’t supported. Re-save as .docx and upload again.');
       else if (ext === 'txt' || ext === 'md' || ext === 'text') { text = await f.text(); if (/[\u0000\uFFFD]/.test(text.slice(0, 4000))) throw new Error('That file doesn’t look like plain text. Save it as .txt or .docx and try again.'); }
       else throw new Error('That file type isn’t supported' + (ext ? ' (.' + ext + ')' : '') + '. Upload a Word (.docx), PDF, .odt, .rtf, .html or text file.');
@@ -581,6 +581,15 @@ class Component extends DCLogic {
       (this.state.images || []).forEach(u => URL.revokeObjectURL(u));
       this.setState({ text, title, images: fin.urls, overrides: {}, emph: {}, cond: {}, gen: {}, extras: [], order: null, error: '', uploaded: true });
     } catch (err) { this.setState({ error: /›|Re-save|supported|too big|plain text/.test(err.message) ? err.message : 'Could not read that file: ' + err.message }); }
+  }
+  async zipNames(file) {
+    if (this._zf !== file) { this._zf = file; this._zb = new Uint8Array(await file.arrayBuffer()); }
+    const buf = this._zb, dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('file looks damaged.');
+    let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true), out = [];
+    for (let i = 0; i < n; i++) { const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true); out.push(new TextDecoder().decode(buf.slice(p + 46, p + 46 + nl))); p += 46 + nl + el + cl; }
+    return out;
   }
   async unzip(file, want, bin) {
     if (this._zf !== file) { this._zf = file; this._zb = new Uint8Array(await file.arrayBuffer()); }
@@ -601,9 +610,15 @@ class Component extends DCLogic {
     }
     throw new Error('no document body.');
   }
+  pdfWorkerSrc() {
+    if (this._pdfw) return this._pdfw;
+    const el = document.getElementById('__pdfjs_worker');
+    if (el && el.textContent.trim()) { try { return this._pdfw = URL.createObjectURL(new Blob([el.textContent], { type: 'text/javascript' })); } catch (e) {} }
+    return this._pdfw = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
   async readPdf(file) {
     if (!window.pdfjsLib) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = res; s.onerror = () => rej(new Error('PDF reader failed to load.')); document.head.appendChild(s); });
-    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = this.pdfWorkerSrc();
     const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise, lines = [];
     for (let n = 1; n <= pdf.numPages; n++) {
       const page = await pdf.getPage(n), opl = await page.getOperatorList();
@@ -643,6 +658,151 @@ class Component extends DCLogic {
       const t = walk(p, bold.has(p.getAttribute('text:style-name'))).replace(/\*\*\*\*/g, '').trim(); if (t) lines.push(t);
       for (const im of p.getElementsByTagName('draw:image')) { const href = im.getAttribute('xlink:href'); if (!href || /^(https?:|data:)/i.test(href)) continue; try { const mk = this.addImg(await this.unzip(file, href.replace(/^\.\//, ''), true)); if (mk) lines.push(mk); } catch (e) {} }
     }
+    return lines.join('\n');
+  }
+  async readPages(file) {
+    const advise = 'In Pages, choose File › Export To › Word, then upload the .docx.';
+    let names;
+    try { names = await this.zipNames(file); } catch (e) { throw new Error('That Pages file could not be opened. ' + advise); }
+    const find = re => names.find(n => re.test(n));
+    let fromXml = '';
+    const xmlName = find(/^(.*\/)?index\.xml(\.gz)?$/i);
+    if (xmlName) {
+      let xml;
+      try {
+        if (/\.gz$/i.test(xmlName)) { const gz = await this.unzip(file, xmlName, true); xml = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+        else xml = await this.unzip(file, xmlName);
+        fromXml = this.readPagesXml(xml).trim();
+      } catch (e) {}
+    }
+    if (fromXml.length >= 200) return fromXml;
+    let fromIwa = '';
+    if (names.some(n => /\.iwa$/i.test(n))) { try { fromIwa = (await this.readPagesIwa(file, names)).trim(); } catch (e) {} }
+    if (fromIwa.length > fromXml.length) return fromIwa;
+    const pdfName = find(/^QuickLook\/Preview\.pdf$/i) || find(/(^|\/)Preview\.pdf$/i) || find(/\.pdf$/i);
+    let pdfErr = null;
+    if (pdfName) {
+      try { const t = (await this.readPdf(new Blob([await this.unzip(file, pdfName, true)]))).trim(); if (t.length > fromXml.length) return t; } catch (e) { pdfErr = e; }
+    }
+    if (fromXml) return fromXml;
+    if (pdfErr) throw pdfErr;
+    throw new Error('This Pages file keeps its text in Apple’s own format, which a browser can’t read. ' + advise);
+  }
+  pbVar(b, i) { let n = 0, s = 0, c; do { c = b[i++]; n += (c & 0x7f) * Math.pow(2, s); s += 7; } while (c & 0x80 && i < b.length); return [n, i]; }
+  pbFields(b, cb) {
+    let i = 0;
+    while (i < b.length) {
+      let key; [key, i] = this.pbVar(b, i);
+      const f = Math.floor(key / 8), wt = key % 8;
+      if (wt === 0) { let v; [v, i] = this.pbVar(b, i); cb(f, 0, v); }
+      else if (wt === 2) { let n; [n, i] = this.pbVar(b, i); if (i + n > b.length) return; cb(f, 2, b.subarray(i, i + n)); i += n; }
+      else if (wt === 5) i += 4;
+      else if (wt === 1) i += 8;
+      else return;
+    }
+  }
+  snappyBlock(b) {
+    let i = 0, n = 0, s = 0, c;
+    do { c = b[i++]; n += (c & 0x7f) * Math.pow(2, s); s += 7; } while (c & 0x80 && i < b.length);
+    const out = new Uint8Array(n); let o = 0;
+    while (i < b.length && o < n) {
+      const tag = b[i], t = tag & 3;
+      if (t === 0) {
+        let ln = tag >> 2;
+        if (ln < 60) i += 1; else { const k = ln - 59; i += 1; ln = 0; for (let q = 0; q < k; q++) ln += b[i + q] * Math.pow(256, q); i += k; }
+        ln += 1; out.set(b.subarray(i, i + ln), o); o += ln; i += ln;
+      } else {
+        let ln, off;
+        if (t === 1) { ln = 4 + ((tag >> 2) & 7); off = ((tag >> 5) << 8) | b[i + 1]; i += 2; }
+        else if (t === 2) { ln = (tag >> 2) + 1; off = b[i + 1] | (b[i + 2] << 8); i += 3; }
+        else { ln = (tag >> 2) + 1; off = b[i + 1] | (b[i + 2] << 8) | (b[i + 3] << 16) | b[i + 4] * 16777216; i += 5; }
+        if (!off || off > o) break;
+        let p = o - off; for (let q = 0; q < ln && o < n; q++) out[o++] = out[p++];
+      }
+    }
+    return out.subarray(0, o);
+  }
+  iwaUnpack(data) {
+    const parts = []; let i = 0, total = 0;
+    while (i + 4 <= data.length && data[i] === 0) {
+      const ln = data[i + 1] | (data[i + 2] << 8) | (data[i + 3] << 16); i += 4;
+      if (!ln || i + ln > data.length) break;
+      const d = this.snappyBlock(data.subarray(i, i + ln)); i += ln; parts.push(d); total += d.length;
+    }
+    const out = new Uint8Array(total); let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+  iwaArchives(raw, objs) {
+    let i = 0;
+    while (i < raw.length) {
+      let n; [n, i] = this.pbVar(raw, i); if (!n || i + n > raw.length) break;
+      const info = raw.subarray(i, i + n); i += n;
+      let id = null; const msgs = [];
+      this.pbFields(info, (f, wt, v) => {
+        if (f === 1 && wt === 0) id = v;
+        else if (f === 2 && wt === 2) { let t = null, ln = 0; this.pbFields(v, (g, w, u) => { if (g === 1 && w === 0) t = u; else if (g === 3 && w === 0) ln = u; }); msgs.push([t, ln]); }
+      });
+      if (!msgs.length) break;
+      for (const [t, ln] of msgs) { const p = raw.subarray(i, i + ln); i += ln; if (id !== null) objs.set(id, { t, p }); }
+    }
+  }
+  iwaBold(objs, id) {
+    const o = objs.get(id); if (!o) return false;
+    let bold = false;
+    this.pbFields(o.p, (f, wt, v) => { if (f !== 11 || wt !== 2) return; this.pbFields(v, (g, w, u) => { if (g === 1 && w === 0 && u) bold = true; else if ((g === 5 || g === 6) && w === 2 && /bold|black|heavy|semibold|demi/i.test(new TextDecoder().decode(u))) bold = true; }); });
+    return bold;
+  }
+  iwaText(objs) {
+    const dec = new TextDecoder(), blocks = [];
+    for (const [id, o] of objs) {
+      if (o.t !== 2001) continue;
+      let text = ''; const runs = [];
+      this.pbFields(o.p, (f, wt, v) => {
+        if (f === 3 && wt === 2) text += dec.decode(v);
+        else if (f === 8 && wt === 2) this.pbFields(v, (g, w, u) => {
+          if (g !== 1 || w !== 2) return;
+          let idx = null, ref = null;
+          this.pbFields(u, (h, w2, u2) => { if (h === 1 && w2 === 0) idx = u2; else if (h === 2 && w2 === 2) this.pbFields(u2, (k, w3, u3) => { if (k === 1 && w3 === 0) ref = u3; }); });
+          if (idx !== null) runs.push([idx, ref]);
+        });
+      });
+      if (!text.trim()) continue;
+      runs.sort((a, b) => a[0] - b[0]); runs.push([text.length, null]);
+      let out = '', prev = 0, cur = false;
+      for (const [idx, ref] of runs) {
+        const seg = text.slice(prev, idx);
+        if (seg) { const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(seg); out += cur && m[2] ? m[1] + '**' + m[2] + '**' + m[3] : seg; }
+        prev = idx; cur = ref === null ? false : this.iwaBold(objs, ref);
+      }
+      blocks.push([id, out]);
+    }
+    return blocks.sort((a, b) => a[0] - b[0]).map(b => b[1]).join('\n').replace(/\*\*\*\*/g, '').split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+  }
+  async readPagesIwa(file, names) {
+    const objs = new Map();
+    for (const n of names) {
+      if (!/\.iwa$/i.test(n)) continue;
+      try { this.iwaArchives(this.iwaUnpack(await this.unzip(file, n, true)), objs); } catch (e) {}
+    }
+    return objs.size ? this.iwaText(objs) : '';
+  }
+  readPagesXml(xml) {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const bold = new Set(), on = el => { if (!el) return false; const num = [...el.children].find(c => /:number$/i.test(c.nodeName)); return !!num && (num.getAttribute('sfa:number') || '') !== '0' || [...el.children].some(c => !/:null$/i.test(c.nodeName) && !/:number$/i.test(c.nodeName)); };
+    for (const st of doc.getElementsByTagName('*')) {
+      if (!/:(characterstyle|paragraphstyle)$/i.test(st.nodeName)) continue;
+      const pm = [...st.children].find(c => /:property-map$/i.test(c.nodeName)); if (!pm) continue;
+      const b = [...pm.children].find(c => /:bold$/i.test(c.nodeName)), u = [...pm.children].find(c => /:underline$/i.test(c.nodeName));
+      if (!on(b) && !on(u)) continue;
+      for (const a of ['sfa:ID', 'sf:ident', 'sf:name']) { const v = st.getAttribute(a); if (v) bold.add(v); }
+    }
+    const skip = /:(ghost-text|footnote-mark|annotation|comment|bookmark|insertion-point)$/i, brk = /:(br|crbr|lnbr|linebreak|tab|pgbr|sectionbr|layoutbr|container-hint)$/i;
+    const walk = (node, b) => { let s = ''; for (const c of node.childNodes) { if (c.nodeType === 3) s += b && c.textContent.trim() ? `**${c.textContent}**` : c.textContent; else if (c.nodeType !== 1) continue; else if (skip.test(c.nodeName)) continue; else if (brk.test(c.nodeName)) s += ' '; else s += walk(c, b || bold.has(c.getAttribute('sf:style'))); } return s; };
+    const bodies = [...doc.getElementsByTagName('*')].filter(e => /:text-storage$/i.test(e.nodeName));
+    const body = bodies.find(e => e.getAttribute('sf:kind') === 'body') || bodies[0]; if (!body) return '';
+    const lines = [];
+    for (const p of body.getElementsByTagName('*')) { if (!/:p$/i.test(p.nodeName)) continue; const t = walk(p, bold.has(p.getAttribute('sf:style'))).replace(/\*\*\*\*/g, '').replace(/\s+/g, ' ').trim(); if (t) lines.push(t); }
     return lines.join('\n');
   }
   readHtml(src, imgs = true) {
@@ -1633,13 +1793,13 @@ class Component extends DCLogic {
   }
   exportName() {
     const t = String(this.state.title || '').trim();
-    if (!t) return 'scripture-screens';
+    if (!t) return 'sermon-slides';
     const shout = t === t.toUpperCase();
     const w = t.replace(/['\u2019]/g, '').split(/[^A-Za-z0-9]+/).filter(Boolean)
       .map(x => !shout && /^[A-Z0-9]{1,4}$/.test(x) ? x : x.charAt(0).toUpperCase() + x.slice(1).toLowerCase());
     let slug = '';
     w.forEach(x => { if (!slug || slug.length + x.length <= 60) slug += x; });
-    return slug ? slug + '-sermonslides' : 'scripture-screens';
+    return slug ? slug + '-sermonslides' : 'sermon-slides';
   }
   static PPTX_FONTS = { display: 'Rhymes Display', sans: 'Gal Gothic' };
   pxHex(c) { let h = String(c == null ? '#000000' : c).trim().replace('#', ''); if (h.length === 3) h = h.split('').map(x => x + x).join(''); return (h.length === 6 ? h : '000000').toUpperCase(); }
@@ -1851,7 +2011,7 @@ class Component extends DCLogic {
     if (/\.pdf$/.test(nm) || file.type === 'application/pdf') {
       if (!window.pdfjsLib) await this.loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
       const lib = window.pdfjsLib; if (!lib) throw new Error('the PDF reader did not load. Check your connection and try again.');
-      lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      lib.GlobalWorkerOptions.workerSrc = this.pdfWorkerSrc();
       const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise, pages = [], n = Math.min(pdf.numPages, 3);
       for (let i = 1; i <= n; i++) {
         const page = await pdf.getPage(i), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(2, 900 / (v0.width || 900)) });

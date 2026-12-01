@@ -1,6 +1,6 @@
 # Sermon Slides – Futures Church Scripture Screens
 
-Self-serve web tool: upload a sermon doc (.docx, .pdf, .odt, .rtf, .html, .txt/.md), extract every scripture line, split long passages, highlight the words that were bold, and download numbered PNG projection screens as a zip.
+Self-serve web tool: upload a sermon doc (.docx, .pages, .pdf, .odt, .rtf, .html, .txt/.md), extract every scripture line, split long passages, highlight the words that were bold, and download numbered PNG projection screens as a zip.
 
 - `index.html` – the working single-file app (fonts and assets inlined). Open it in a browser or host it as a static site.
 - `source/Scripture Screens Template.dc.html` – readable source (parsing, splitting, sizing, export logic in the `Component` class at the bottom).
@@ -8,7 +8,7 @@ Self-serve web tool: upload a sermon doc (.docx, .pdf, .odt, .rtf, .html, .txt/.
 - `assets/` – ray mark PNGs and `illustration-example.jpg` (the Step 4 "See example" screen, a flattened JPG so its text cannot be selected).
 - `tools/render-illustration-example.mjs` – regenerates that JPG (and the copy bundled in `index.html`) when the example screen, fonts or colours change: `node tools/render-illustration-example.mjs`, with Playwright available.
 
-Libraries (html-to-image, JSZip, pdf.js) load from a CDN at runtime.
+Libraries: html-to-image, JSZip, PptxGenJS and pdf.js are all inlined in `index.html`, so the whole tool — every upload format and both downloads — runs with no network at all. The pdf.js worker is held in a `text/plain` script tag and handed to pdf.js as a blob URL at read time. The readable source still points at the CDN, and the code falls back to it when the inlined copy is absent; the bundle is what ships.
 
 ## Editing on the slide
 
@@ -120,3 +120,15 @@ Two things worth knowing:
 - **A PNG or PDF gives the exact codes; a JPEG can shift one by a shade.** If a colour has to match the brand sheet exactly, type it into the hex field.
 
 A photo, a gradient or a mood board is rejected rather than guessed at — the tool is looking for flat blocks of colour, and says so when it cannot find any.
+
+## Apple Pages (.pages)
+
+A `.pages` file is a zip, and the tool opens it and reads whatever text is in there. Three shapes, in the order they are tried:
+
+1. **Pages 5 (2013) onward** keep the document in `Index/*.iwa`: Snappy-compressed protobuf with no public specification. The tool decompresses the IWA stream, walks the archives, and reads the body text out of the text-storage archive along with its character-style run table. **Bold and underline survive** — each run points at a character style, and a style counts as emphasis if it carries the bold flag or names a bold font face. No library, no API, nothing sent anywhere; same as every other reader here.
+2. **Pages '09 and earlier** store the document as `index.xml`. That is parsed directly, bold and underline included.
+3. **Any version saved with a preview** carries `QuickLook/Preview.pdf`. If neither of the above yields text, the PDF is pulled out of the zip and read with the same pdf.js path as a normal PDF upload.
+
+If none of those produce text, the message still names the fix: **File > Export To > Word**.
+
+Images inside a `.pages` file are not extracted (the `Data/` entries are left alone). Everything else — scripture detection, splitting, emphasis, export — behaves exactly as it does for a `.docx`.
