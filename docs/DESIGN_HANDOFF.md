@@ -16,7 +16,7 @@ Background `#f2f0ea`. Font: Gal Gothic (UI/sans) + Rhymes Display (display serif
 
 **Header** — white, `padding: 36px 40px 28px`, `border-bottom: 1px solid #000`, flex space-between, wraps.
 - Left: eyebrow row (ray mark 18px + "FUTURES CHURCH", Gal Gothic 13px, tracking 0.22em, uppercase); H1 "Scripture SCREENS" — "Scripture" Rhymes Display 200 48px, "SCREENS" Gal Gothic 300 uppercase.
-- Right: summary text ("8 screens from 7 passages", 14px #555); **Shuffle colours** (secondary pill button); **split download button** — one pill, `border:1px solid #000`, left segment yellow `#ffff5f` "STEP 3" (Gal Gothic 13px, tracking 0.2em, nowrap), right segment black with white "Download screens" (15px). Disabled → opacity 0.5; while exporting label reads "Exporting n/N…".
+- Right: summary text ("8 screens from 7 passages", 14px #555); **Shuffle colours**, **Traditional colours** and **Seasonal colours** (secondary pill buttons); when a seasonal chart is loaded, a violet chip after them names it with a `×` to clear it; **split download button** — one pill, `border:1px solid #000`, left segment yellow `#ffff5f` "STEP 3" (Gal Gothic 13px, tracking 0.2em, nowrap), right segment black with white "Download screens" (15px). Disabled → opacity 0.5; while exporting label reads "Exporting n/N…".
 - Error banner below header: `#ffff5f` background, 15px text.
 
 **Main** — flex wrap, `gap 40px`, `padding 32px 40px 64px`.
@@ -78,12 +78,27 @@ Let `k = H / 1080`.
 - **Statement layouts**: `renderExtra` has five layouts, but two of them are built around label/value rows. With no rows, layout 1 leaves half the screen empty and layout 4 renders the same as layout 2, so a note with no rows — a `*SCREEN` line, or a one-line paste in Step 4 — cycles only layouts `[3, 0, 2]`: centred with a rule, left and vertically centred, left and top-aligned.
 - **Condensing**: a passage whose total weighted length exceeds 8 × 36 × ratio is condensed **by default** — chunk budget becomes 8 × 36 × ratio × (92/72) and the type drops to 72 — so a long reading lands on as few screens as possible. The per-passage **Condense** pill starts on for those passages; clicking it expands the passage back onto the normal `maxLines` budget at full type size. State is per passage and tri-state: absent = auto (condensed), `true` = condensed, `false` = explicitly expanded. Shorter passages never condense and get no pill.
 - **Never a single line**: if a non-emphasised verse would fit on one line, insert a `<br>` at the space nearest the middle.
-- **Colours**: 12 brand pairings (below). Default cycles per passage; parts of a passage share a pairing. Per-slide `<select>` override. **Shuffle colours** assigns a random pairing per passage, never the same as the previous passage.
+- **Colours**: 12 brand pairings (below). Default cycles per passage; parts of a passage share a pairing. Per-slide `<select>` override. **Shuffle colours** assigns a random pairing per passage, never the same as the previous passage. **Seasonal colours** replaces the cycle with pairings read off an uploaded colour chart (below); brand pairings stay in the per-slide `<select>` underneath the seasonal ones.
 - **Export**: html-to-image `toBlob` on each full-size slide node (`transform: none`, width/height = screen size, embedded font CSS), zipped with JSZip → `scripture-screens.zip`. Filenames: `NN-<Name-slug>.png`, e.g. `01-John-15-12-17-1-3.png`.
 - Spellcheck: native browser, `lang="en-AU"`.
 
 ## State Management
-`text`, `size` ('std'|'south'|'city'), `title`, `showTitle`, `overrides {slideKey: pairingName}`, `emph {slideKey: bool}`, `fit {slideKey|size|textKey: factor}`, `exporting` (null|n), `error`, `drag`, `uploaded`, `showExample`, `gridW` (ResizeObserver on grid for preview scale). Slide key = `passageIndex:chunkIndex`. Parsed passages memoised on `text|maxLines|size`.
+`text`, `size` ('std'|'south'|'city'), `title`, `showTitle`, `overrides {slideKey: pairingName}`, `emph {slideKey: bool}`, `fit {slideKey|size|textKey: factor}`, `exporting` (null|n), `error`, `drag`, `uploaded`, `showExample`, `gridW` (ResizeObserver on grid for preview scale), `season` ({name, pairs, cycle} | null, the active chart), and the editor's own `seasonOpen`, `sw`, `rows`, `setName`, `saved`, `seasonBusy`, `seasonErr`, `chartDrag`. Slide key = `passageIndex:chunkIndex`. Parsed passages memoised on `text|maxLines|size`.
+
+## Seasonal Colour Charts
+A user can upload a picture (.png/.jpg/.webp/.gif/.bmp/.avif) or a .pdf of a colour chart and use its colours for a series. Everything runs in the page — no API, nothing uploaded anywhere.
+
+**Reading the chart.** The file is drawn to a canvas (a PDF renders its first 3 pages via pdf.js at up to 900px wide and stacks them), downscaled to 320px on its longest side with smoothing off, and every pixel is tested for *flatness*: it counts only if all four neighbours are within 6 per channel and fully opaque. That drops anti-aliased text, photographs and gradients and keeps swatch interiors. Flat pixels are bucketed 5 bits per channel, averaged, filtered below 0.15% of flat area, then merged while within `SWATCH_MERGE` (38) weighted-RGB distance, capped at 16 and sorted by area.
+
+**Not-a-chart guard.** If the five most common exact colours together cover less than `FLAT_PLATEAU` (0.15) of the flat area, the file is rejected as having no solid blocks. Measured: real charts score 0.78–1.0, gradients 0.016–0.032.
+
+**Paper.** A colour within 36 distance of `#ffffff` covering ≥ 22% of flat area is marked paper and starts switched off. Every swatch is a chip the user can toggle.
+
+**Roles.** For each selected swatch as background: body text is whichever of `#000`/`#fff` has the higher WCAG contrast — it can only be those two, because the ray mark beside the reference is a black or a white PNG chosen by `text === '#000'`. The keyword colour is the remaining swatch with the highest contrast against the background, excluding any within 95 distance of the background *or* of the body text (so emphasis can never blend into either). If nothing qualifies, it falls back to brand lemon or violet and the row says so.
+
+**Editing.** Each pairing row has a live preview, a name, background and keyword as both a swatch dropdown and a free hex field, a black/white body-text toggle and a delete. Rows warn when body contrast < 4.5:1, keyword contrast < 2:1, or the keyword sits within 95 of the body text. Lossy formats shift a colour by a shade or two, so the modal tells the user to type the exact code from their brand sheet when it has to match.
+
+**Applying and persistence.** Saving writes `{name, pairs, cycle}` and clears per-slide overrides; the cycle, Shuffle and the per-slide dropdown all read the seasonal set first (`pairs()`, `pairNames()`, `cycle()` merge it over `Component.PAIRS`). Up to 8 charts are kept in `localStorage` under `fcSeasonalPalettes` with the active one restored on mount; the header `×` clears back to brand. Nothing else in the app persists, so this is the only `localStorage` use.
 
 ## Design Tokens
 Colour pairings (background / body text / keyword):

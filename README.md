@@ -103,3 +103,20 @@ What it handles: bullets, numbers and markdown; ALL CAPS; emoji, hashtags, URLs,
 A bare `1:30` with no am or pm is left exactly as pasted, because which one it means is not in the paste.
 
 Ported from the Futures Graphic Builder, whose wild card reads notes the same way. Keep the two in step.
+
+## Seasonal colour charts
+
+A series often has its own palette — Christmas, Easter, a guest series. **Seasonal colours** in the header takes a picture or a PDF of the chart the brand team hands out and turns it into slide pairings, with no API and nothing sent anywhere.
+
+Drop in a `.png`, `.jpg`, `.webp` or `.pdf`. The tool finds the solid blocks of colour, ignores the paper, the labels and any drop shadows, and builds one pairing per colour: that colour as the background, black or white body text (whichever reads better), and the chart colour that stands out most as the keyword colour. Click **Use these colours** and the screens cycle through the chart instead of the twelve brand pairings. The brand pairings stay in the per-slide dropdown underneath, so a single slide can still go violet.
+
+The chart is remembered between visits — up to eight of them, so Christmas and Easter can both sit there — and the `×` on the chip beside the button goes back to brand colours.
+
+Before you accept what it found you can toggle any colour off, rename a pairing, pick a different background or keyword, type an exact hex, or flip the body text between black and white. It warns you when a pairing will not read: body text short of 4.5:1, a keyword that barely shows, or a keyword too close to the body text to notice.
+
+Two things worth knowing:
+
+- **Body text can only be black or white.** The ray mark beside the reference is a black PNG or a white one, so a third colour would leave the mark mismatched. Backgrounds and keyword colours can be anything.
+- **A PNG or PDF gives the exact codes; a JPEG can shift one by a shade.** If a colour has to match the brand sheet exactly, type it into the hex field.
+
+A photo, a gradient or a mood board is rejected rather than guessed at — the tool is looking for flat blocks of colour, and says so when it cannot find any.
