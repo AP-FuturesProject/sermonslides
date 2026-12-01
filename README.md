@@ -52,7 +52,7 @@ If a message title has been entered, the downloaded file is named after it: `Don
 
 **Download screens → PowerPoint** builds real PowerPoint objects, not pictures: each scripture screen is a solid-colour slide with a live text box (body in Rhymes Display, bold keywords in Gal Gothic uppercase at the accent colour), the ray mark as a placed image, and separate text boxes for the reference and the message title. Geometry is measured off the live preview node, so position, size, line spacing and letter-spacing match the PNG. ProPresenter imports the .pptx and the operator can fix a typo in place during a service.
 
-Illustration screens (Step 4) are editable too. Rather than duplicating their five layouts, `renderExtra` tags each text leaf `data-pt`, each filled panel `data-ps` and each ruled row `data-pb`, and the exporter measures those tagged elements against the live screen and reads their computed style — so font, size, colour, letter-spacing, uppercasing and alignment come from the same CSS that draws the preview, and a layout change needs no change to the exporter. Panels and rules become filled rectangles; the ray mark is placed as an image. Uploaded image slides stay as images.
+Illustration screens (Step 4) are editable too. Rather than duplicating their six layouts, `renderExtra` tags each text leaf `data-pt`, each filled panel `data-ps` and each ruled row `data-pb`, and the exporter measures those tagged elements against the live screen and reads their computed style — so font, size, colour, letter-spacing, uppercasing and alignment come from the same CSS that draws the preview, and a layout change needs no change to the exporter. Panels and rules become filled rectangles; the ray mark is placed as an image. Uploaded image slides stay as images. A tagged element hidden by a step-by-step build is skipped: a hidden row still has a box on the page, so without that check it would come out of PowerPoint as visible text while the PNG hid it.
 
 One limit worth knowing: PowerPoint has no document flow, so every element lands in its own absolutely-positioned box. Each text box is given the vertical room down to whatever sits beneath it and is set to shrink text on overflow, so a line that wraps differently in PowerPoint shrinks inside its own box instead of running over the next row. If the operator types a much longer value into a row, that row's text gets smaller rather than pushing the rest of the screen down.
 
@@ -70,7 +70,25 @@ A line marked `*SCREEN` becomes a screen with no reference. Those slides carry a
 
 ## Illustration Screens (Step 4)
 
-Step 4 turns one set of pasted notes into a basic information screen to insert into a sermon, with no AI service or API key. The tool reads the notes (first line is the title, `Label: value` lines and lines starting with a time such as `7pm` become labelled rows) and lays them out in one of five layouts using the Futures fonts and colour pairings. Regenerate cycles to the next layout and colour pairing. The screen can be added before or after any slide, and is exported with the other screens as a PNG or in the PowerPoint file.
+Step 4 turns one set of pasted notes into a basic information screen to insert into a sermon, with no AI service or API key. The tool reads the notes (first line is the title, `Label: value` lines and lines starting with a time such as `7pm` become labelled rows) and lays them out in one of six layouts using the Futures fonts and colour pairings. Regenerate cycles to the next layout and colour pairing. The screen can be added before or after any slide, and is exported with the other screens as a PNG or in the PowerPoint file.
+
+### Build step by step
+
+A screen with two or more rows can be built one row at a time, so a point lands as the preacher reaches it rather than sitting on the wall from the first word. Tick **Build this screen step by step** and the one screen becomes one screen per row — same layout, same colours, same type size, one row lit. They go into the slide list as ordinary numbered slides (`Illustration screen 3 of 6`) and export as ordinary PNGs or PowerPoint slides, so the preacher clicks through them exactly like every other slide. There is nothing live to run and nothing for ProPresenter or EasyWorship to support.
+
+Three ways to build:
+
+- **Highlight one at a time** — every row on the wall, one lit, the rest dimmed. Good for a list the congregation should see whole while you work down it.
+- **Reveal one at a time** — rows appear as you go, nothing ahead given away.
+- **Reveal and highlight** — rows appear and the newest is lit, earlier ones dimmed back.
+
+Hidden rows keep their space rather than being left out, so the type size and every line's position are identical on all the steps. Nothing moves or resizes as the slides advance, which is the whole point: it has to look like one screen being lit, not a new screen each click.
+
+A build of labelled rows starts on the **ladder** layout — the title parked on a colour panel while the rows step on the right, each ruled off and sharing the height evenly. It is the strongest shape for this, because the title never moves and the eye has a fixed row to come back to. The centred layout is skipped while a screen is being built: it has no row structure to anchor a highlight, and a dimmed centred list reads as a fault rather than a choice. Regenerate cycles the other five. On Orange / Violet, where the accent sits too close to its own background to stand out, the lit row separates by contrast instead and the others dim harder.
+
+In the PowerPoint file the steps stay editable like any other illustration screen, each one carrying only the rows that are showing.
+
+A screen with no build set behaves exactly as it always did, down to the markup.
 
 ### Tidy notes
 
