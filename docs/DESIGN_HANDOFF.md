@@ -16,18 +16,14 @@ Background `#f2f0ea`. Font: Gal Gothic (UI/sans) + Rhymes Display (display serif
 
 **Header** — white, `padding: 36px 40px 28px`, `border-bottom: 1px solid #000`, flex space-between, wraps.
 - Left: eyebrow row (ray mark 18px + "FUTURES CHURCH", Gal Gothic 13px, tracking 0.22em, uppercase); H1 "Scripture SCREENS" — "Scripture" Rhymes Display 200 48px, "SCREENS" Gal Gothic 300 uppercase.
+- Under the H1: **Before you START** tab — a violet `#5d1fec` pill button (1px black border, radius 999px, `box-shadow: 0 2px 0 #000`, padding 8px 20px) reading "Before you" in Rhymes Display 300 20px white with "START" in Gal Gothic 15px uppercase `#ffff5f`. Pressing it opens the **Before you START** pop-up (§2a) — nothing expands in the header.
 - Right: summary text ("8 screens from 7 passages", 14px #555); **Shuffle colours**, **Traditional colours** and **Seasonal colours** (secondary pill buttons); when a seasonal chart is loaded, a violet chip after them names it with a `×` to clear it; **split download button** — one pill, `border:1px solid #000`, left segment yellow `#ffff5f` "STEP 3" (Gal Gothic 13px, tracking 0.2em, nowrap), right segment black with white "Download screens" (15px). Disabled → opacity 0.5; while exporting label reads "Exporting n/N…".
 - Error banner below header: `#ffff5f` background, 15px text.
 
 **Main** — flex wrap, `gap 40px`, `padding 32px 40px 64px`.
 
 **Left panel (aside)** — `flex: 1 1 300px; max-width: 440px`, white card, `padding 28px`, `border: 1px solid #000`, `border-radius 14px`, `box-shadow: 0 2px 0 #000`, column gap 20px. In order:
-1. **Before you START** — heading Rhymes Display 300 28px with "START" in Gal Gothic uppercase `#5d1fec`. Tips (14px/1.5, #333):
-   - "Each verse needs its reference, like John 15:5 — at the start or end of the verse, or on its own line just above or just below it."
-   - "Long verses are split across screens for you."
-   - "If you have something you would like as a screen that isn't a scripture, add the word *SCREEN to it."
-   - **See example** button (secondary, small) → opens example modal.
-   Block ends with `border-bottom: 1px solid #000; padding-bottom: 24px`.
+1. *(The **Before you START** tips are no longer here — they sit in the header, under the H1, as a collapsible tab. See **Header** above.)*
 2. **Screen size** — label (Gal Gothic 13px uppercase), stacked option list in a 1px black bordered, 12px-radius box. Each row: note (STANDARD / SOUTH / CITY, 11px tracked, violet; yellow when selected) left, size label (14px) right. Selected row: black bg, white text. Options: 1920×1080 (default), 3264×960 (South), 3072×960 (City).
 3. **Message title on screens** — label + toggle switch (44×26, knob 22px; on `#5d1fec`, off `#d9d6cc`; 150–180ms ease-out) + text input (bg `#f2f0ea`, 1px rgba(0,0,0,.2), radius 10px). Off by default.
 4. **STEP 1** eyebrow (violet) + **upload panel**: full-width button, black bg (violet while dragging), `2px dashed` border rgba(255,255,255,.5) (yellow while dragging), radius 14px, padding 32px 28px. Content: "Upload your SERMON DOC here" (Rhymes 200 44px; "SERMON DOC" Gal Gothic uppercase yellow), "Click to choose a file, or drop it anywhere on this page." (15px), "Word, PDF or text files" (12px tracked uppercase). **Pulses** (`fcPulse`: violet box-shadow ring 0→18px + scale 1→1.015, 2s ease-out infinite) until the first upload. Hover opacity .92, active scale .98.
@@ -39,6 +35,9 @@ Background `#f2f0ea`. Font: Gal Gothic (UI/sans) + Rhymes Display (display serif
 - Row: "Slide N" (Rhymes 300 22px) + reference/name (Gal Gothic 15px uppercase violet, ellipsis); right: **Condense** pill toggle (only on passages long enough to condense; black when on, label "Condensed") + **Emphasise** pill toggle (black when on, label "Emphasised"; hidden on a restyled screen) + **Restyle** pill (only on `*SCREEN` slides; black when on, label "Style n/3") + colour-pairing `<select>`.
 - Preview: aspect-ratio = screen W/H, radius 6px; contains the full-size slide node scaled with `transform: scale(colWidth / W)`.
 - Empty state: dashed box "No verses found yet. Upload a doc or paste text with references."
+
+### 2a. Before you START pop-up
+Same modal frame as the example modal: fixed overlay rgba(0,0,0,.6), white card 640px max, radius 14px, header "Before you START" (Rhymes Display 300 28px, "START" Gal Gothic uppercase `#5d1fec`) + Close, body 24/28px padding, tips 15px/1.5 #333 with 10px gaps: references, long verses split for you, bold/underline emphasis, `*SCREEN` and Step 4, Restyle, drag to reorder, use a computer or tablet. Click the backdrop, Close or Escape to dismiss; slide dragging is suppressed while it is open. It opens by itself on a first visit — the browser remembers it under `fcTipsSeen` in `localStorage`, written as it opens, so it never appears unasked again (and never auto-opens at all where storage is blocked).
 
 ### 2. Example modal
 Fixed overlay rgba(0,0,0,.6); white 760px card, radius 14px. Header "Example DOCUMENT" + Close. Body shows a mock Word page (Georgia 16px) of the sample doc with bold rendered, each line followed by a tag pill: violet "Becomes a screen…" or grey "Left out…". Footer: "Give each verse its reference — above it, below it, or on the same line — and make the words you want highlighted bold." Click backdrop or Close to dismiss.

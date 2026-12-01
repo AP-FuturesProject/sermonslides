@@ -25,6 +25,7 @@
     <div style="display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; align-items:center; gap:12px; font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.22em; text-transform:uppercase;"><img src="assets/ray-mark-000000.png" alt="" style="display:block; width:18px; height:18px;"><span>Futures Church</span></div>
       <h1 style="margin:0; font-family:var(--font-display); font-weight:200; font-size:48px; line-height:1;">Sermon <span style="font-family:var(--font-grotesque); font-weight:300; text-transform:uppercase;">slides</span></h1>
+      <button onClick="{{ openTips }}" aria-haspopup="dialog" style="align-self:flex-start; margin-top:4px; display:inline-flex; align-items:center; gap:10px; padding:8px 20px; border:1px solid #000; border-radius:999px; background:#5d1fec; color:#fff; cursor:pointer; box-shadow:0 2px 0 #000; transition:opacity 150ms ease-out, transform 150ms ease-out;" style-hover="opacity:0.88;" style-active="transform:scale(0.98);"><span style="font-family:var(--font-display); font-weight:300; font-size:20px; line-height:1.15; white-space:nowrap;">Before you <span style="font-family:var(--font-grotesque); font-size:15px; letter-spacing:0.14em; text-transform:uppercase; color:#ffff5f;">start</span></span></button>
     </div>
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
       <span style="font-size:14px; color:#555;">{{ summary }}</span>
@@ -57,19 +58,6 @@
   <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
     <div style="padding:14px max(40px, calc((100vw - 1400px) / 2)); background:#ffff5f; font-size:15px;">{{ error }}</div>
   </sc-if>
-  <section style="display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center; gap:24px; padding:24px max(40px, calc((100vw - 1400px) / 2)) 0;">
-    <div style="flex:1 1 360px; max-width:640px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; font-size:14px; line-height:1.4; color:#333;">
-        <div style="font-family:var(--font-display); font-weight:300; font-size:28px; line-height:1.1; color:#000;">Before you <span style="font-family:var(--font-grotesque); text-transform:uppercase; color:#5d1fec;">start</span></div>
-        <div>Each verse needs its reference, like John 15:5 — at the start or end of the verse, or on its own line just above or just below it.</div>
-        <div>Long verses are split across screens for you.</div>
-        <div><span style="font-weight:700; -webkit-text-stroke:0.6px #000; color:#000;">Bolded</span> or <span style="text-decoration:underline; text-underline-offset:3px;">underlined</span> words are emphasized.</div>
-        <div style="font-weight:700; -webkit-text-stroke:0.6px #000; color:#000;">If you have something you would like made that isn't a scripture, head to Step 4 to create an Illustration screen OR in your notes, add *SCREEN to it.</div>
-        <div>A *SCREEN slide has a <b>Restyle</b> button: press it to lay that screen out like an Illustration Screen, and again for the next style.</div>
-        <div>Click and hold a slide, then drag it to move it. Use Reset order to put the slides back.</div>
-        <div>Please use this tool on a computer or tablet for best viewing experience.</div>
-      </div>
-    
-  </section>
   <main style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:40px; padding:32px max(40px, calc((100vw - 1400px) / 2)) 64px;">
     <aside style="flex:1 1 300px; max-width:440px; box-sizing:border-box; display:flex; flex-direction:column; gap:20px; padding:28px; background:#fff; border:1px solid #000; border-radius:14px; box-shadow:0 2px 0 #000;">
       <div style="display:flex; flex-direction:column; gap:10px;"><img data-ray="white" src="assets/ray-mark-ffffff.png" alt="" style="display:none;"><img data-ray="black" src="assets/ray-mark-000000.png" alt="" style="display:none;"><button onClick="{{ toggleStep1 }}" aria-expanded="{{ open1 }}" style="margin-top:0; align-self:stretch; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:0; border:none; background:none; cursor:pointer; text-align:left;" style-hover="opacity:0.9;"><span style="align-self:flex-start; display:inline-flex; align-items:center; padding:8px 20px; border:1px solid #000; border-radius:999px; background:#5d1fec; color:#fff; font-family:var(--font-grotesque); font-size:18px; letter-spacing:0.2em; text-transform:uppercase; box-shadow:0 2px 0 #000; white-space:nowrap; flex:none;">Step 1</span><span style="flex:none; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:1px solid #000; border-radius:50%; background:#fff; transform:{{ chev1 }}; transition:transform 160ms ease-out;"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><sc-if value="{{ closed1 }}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 100%; font-family:var(--font-display); font-weight:300; font-size:22px; line-height:1.1; color:#000;">Screen size</span></sc-if></button><sc-if value="{{ open1 }}" hint-placeholder-val="{{ false }}">
@@ -244,6 +232,25 @@
       </div>
     </div>
   </sc-if>
+  <sc-if value="{{ tipsOn }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeTips }}" role="dialog" aria-modal="true" aria-label="Before you start" style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.6); display:flex; align-items:flex-start; justify-content:center; padding:48px 20px; overflow:auto; box-sizing:border-box;">
+      <div onClick="{{ stop }}" style="width:100%; max-width:640px; background:#fff; border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 28px; border-bottom:1px solid #000;">
+          <div style="font-family:var(--font-display); font-weight:300; font-size:28px; line-height:1.1;">Before you <span style="font-family:var(--font-grotesque); text-transform:uppercase; color:#5d1fec;">start</span></div>
+          <button onClick="{{ closeTips }}" aria-label="Close" style="border:none; background:none; font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; color:#000; padding:8px;">Close</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; padding:24px 28px; font-size:15px; line-height:1.5; color:#333;">
+        <div>Each verse needs its reference, like John 15:5 — at the start or end of the verse, or on its own line just above or just below it.</div>
+        <div>Long verses are split across screens for you.</div>
+        <div><span style="font-weight:700; -webkit-text-stroke:0.6px #000; color:#000;">Bolded</span> or <span style="text-decoration:underline; text-underline-offset:3px;">underlined</span> words are emphasized.</div>
+        <div style="font-weight:700; -webkit-text-stroke:0.6px #000; color:#000;">If you have something you would like made that isn't a scripture, head to Step 4 to create an Illustration screen OR in your notes, add *SCREEN to it.</div>
+        <div>A *SCREEN slide has a <b>Restyle</b> button: press it to lay that screen out like an Illustration Screen, and again for the next style.</div>
+        <div>Click and hold a slide, then drag it to move it. Use Reset order to put the slides back.</div>
+        <div>Please use this tool on a computer or tablet for best viewing experience.</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
   <sc-if value="{{ showExample }}" hint-placeholder-val="{{ false }}">
     <div onClick="{{ closeExample }}" style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.6); display:flex; align-items:flex-start; justify-content:center; padding:48px 20px; overflow:auto; box-sizing:border-box;">
       <div onClick="{{ stop }}" style="width:100%; max-width:760px; background:#fff; border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
@@ -321,6 +328,7 @@ class Component extends DCLogic {
   };
   static CYCLE = ['Violet / Lemon', 'Orange / Violet', 'Ink / Lemon', 'Sky Blue / Violet', 'Ginger / Lemon', 'Lemon / Violet', 'Ink / Pink', 'Judge Gray / Lemon', 'Pink / Lemon', 'Ink / Orange', 'Brown / Lemon', 'Ink / Sky Blue'];
   static SEASON_KEY = 'fcSeasonalPalettes';
+  static TIPS_KEY = 'fcTipsSeen';
   static SWATCH_MERGE = 38;
   static FLAT_PLATEAU = 0.15;
   static NAMED = [['Black', '#000000'], ['Ink', '#141414'], ['Charcoal', '#3a3a3a'], ['Slate', '#5c6672'], ['Grey', '#8a8a8a'], ['Silver', '#c9c9c9'], ['White', '#ffffff'], ['Cream', '#f4ead8'], ['Sand', '#e3d2ab'], ['Gold', '#d4a017'], ['Amber', '#f5a623'], ['Orange', '#ff8432'], ['Ginger', '#c45236'], ['Terracotta', '#b4573a'], ['Brown', '#765020'], ['Olive', '#6b6b2f'], ['Moss', '#4a6b3a'], ['Green', '#1f7a3d'], ['Holly', '#0f5132'], ['Emerald', '#0f9b6c'], ['Teal', '#11867f'], ['Sky', '#62b4ff'], ['Blue', '#1f6feb'], ['Navy', '#10224f'], ['Violet', '#5d1fec'], ['Purple', '#7b3fa0'], ['Plum', '#5c2846'], ['Magenta', '#c2185b'], ['Pink', '#e444b9'], ['Rose', '#e8738f'], ['Red', '#d8232a'], ['Crimson', '#9b1b30'], ['Scarlet', '#ef3e36'], ['Lemon', '#ffff5f'], ['Lime', '#9fd356']];
@@ -359,10 +367,10 @@ class Component extends DCLogic {
     const r = (textW / (92 * k * 0.5)) / 36;
     return { ...sz, wide, k, pad, side, textW, r, ref: Math.round(56 * k), markW: Math.round(62 * k), markH: Math.round(64 * k), refGap: Math.round(30 * k), availH: wide ? sz.H - pad - (56 * k + 70 * k) - (pad * 0.8 + 28 * k + 50 * k) : sz.H - 2 * pad - 120 * k };
   }
-  state = { title: '', showTitle: false, size: 'std', gridW: 0, text: Component.PLACEHOLDER, overrides: {}, images: [], order: null, open: { 2: false, 3: false, 4: false }, scale: 0.24, exporting: null, error: '', drag: false, extras: [], ax: { notes: '', err: '', msg: '', undo: null, attempt: 0, where: 'after', target: '', seqOn: false, seqMode: 'highlight', step: 0 } };
+  state = { tips: false, title: '', showTitle: false, size: 'std', gridW: 0, text: Component.PLACEHOLDER, overrides: {}, images: [], order: null, open: { 2: false, 3: false, 4: false }, scale: 0.24, exporting: null, error: '', drag: false, extras: [], ax: { notes: '', err: '', msg: '', undo: null, attempt: 0, where: 'after', target: '', seqOn: false, seqMode: 'highlight', step: 0 } };
   nodes = {}; refFns = {}; pairFns = {}; selFns = {};
 
-  componentDidMount() { this.paintHl(); this.restoreSeason(); document.addEventListener('pointerdown', this.dragDown, true); document.addEventListener('click', this.clickGuard, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.axEl) this.fitScreen(this.axEl); Object.values(this._exEls || {}).forEach(el => el.isConnected && this.fitScreen(el)); }); window.addEventListener('keydown', this.onKey); window.addEventListener('dragenter', this.onWinDragEnter, true); window.addEventListener('dragover', this.onWinDragOver, true); window.addEventListener('drop', this.onWinDrop, true); window.addEventListener('dragend', this.dragOff, true); this.checkFit(); this._pulseT = setTimeout(() => this.setState({ pulse: true }), 30000); }
+  componentDidMount() { this.paintHl(); this.restoreSeason(); this.firstVisitTips(); document.addEventListener('pointerdown', this.dragDown, true); document.addEventListener('click', this.clickGuard, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.axEl) this.fitScreen(this.axEl); Object.values(this._exEls || {}).forEach(el => el.isConnected && this.fitScreen(el)); }); window.addEventListener('keydown', this.onKey); window.addEventListener('dragenter', this.onWinDragEnter, true); window.addEventListener('dragover', this.onWinDragOver, true); window.addEventListener('drop', this.onWinDrop, true); window.addEventListener('dragend', this.dragOff, true); this.checkFit(); this._pulseT = setTimeout(() => this.setState({ pulse: true }), 30000); }
   componentDidUpdate() { this.paintHl(); (this.slides || []).forEach(s => { if (s.isText) { this.paintVerse(s.key); this.paintRefEl(s.key); } }); this.reselectVerse(); this.checkFit(); this.syncAx(); this.syncZoom(); Object.keys(this._exEls || {}).forEach(id => this.paintExtra(id)); Object.keys(this._stEls || {}).forEach(k => this.paintStyled(k)); }
   checkFit() {
     clearTimeout(this._fitT);
@@ -406,7 +414,7 @@ class Component extends DCLogic {
   resetOrder = () => this.setState({ order: null });
   dragDown = e => {
     if (this._drag || (e.button !== undefined && e.button !== 0)) return;
-    const s = this.state; if (s.illus || s.zoom || s.showExample || s.menu || s.seasonOpen) return;
+    const s = this.state; if (s.illus || s.zoom || s.showExample || s.tips || s.menu || s.seasonOpen) return;
     const t = e.target; if (!t || !t.closest || t.closest('button, select, input, textarea, a, label, [contenteditable="true"]')) return;
     const card = t.closest('[data-vk]'); if (!card) return;
     const r = card.getBoundingClientRect();
@@ -1208,6 +1216,15 @@ class Component extends DCLogic {
     el.innerHTML = notes ? this.renderExtra(this.parseNotes(notes), attempt, D, pair, seq, step) : '';
     el._paintKey = key; this.fitScreen(el);
   }
+  firstVisitTips() {
+    try {
+      if (window.localStorage.getItem(Component.TIPS_KEY)) return;
+      window.localStorage.setItem(Component.TIPS_KEY, '1');
+    } catch (e) { return; }
+    this.setState({ tips: true });
+  }
+  openTips = () => this.setState({ tips: true });
+  closeTips = () => this.setState({ tips: false });
   openIllus = () => this.setState({ illus: true });
   closeIllus = () => this.setState({ illus: false });
   stepFns = { 1: () => this.toggleStep(1), 2: () => this.toggleStep(2), 3: () => this.toggleStep(3), 4: () => this.toggleStep(4) };
@@ -1780,7 +1797,7 @@ class Component extends DCLogic {
   }
   toggleMenu = () => { if (this.state.exporting != null) return; this.setState(s => ({ menu: !s.menu, pulse: false })); };
   closeMenu = () => this.setState({ menu: false });
-  onKey = e => { if (e.key === 'Escape' && this.state.seasonOpen) this.setState({ seasonOpen: false }); if (e.key === 'Escape' && this.state.menu) this.setState({ menu: false }); if (e.key === 'Escape' && this.state.illus) this.setState({ illus: false }); if (e.key === 'Escape' && this.state.zoom) this.setState({ zoom: null }); if ((e.key === 'b' || e.key === 'B') && (e.metaKey || e.ctrlKey) && !e.altKey && this.ta && document.activeElement === this.ta) { e.preventDefault(); this.toggleBold(); } };
+  onKey = e => { if (e.key === 'Escape' && this.state.seasonOpen) this.setState({ seasonOpen: false }); if (e.key === 'Escape' && this.state.menu) this.setState({ menu: false }); if (e.key === 'Escape' && this.state.illus) this.setState({ illus: false }); if (e.key === 'Escape' && this.state.tips) this.setState({ tips: false }); if (e.key === 'Escape' && this.state.zoom) this.setState({ zoom: null }); if ((e.key === 'b' || e.key === 'B') && (e.metaKey || e.ctrlKey) && !e.altKey && this.ta && document.activeElement === this.ta) { e.preventDefault(); this.toggleBold(); } };
   exportPng = () => this.exportAs('png');
   exportPptx = () => this.exportAs('pptx');
   exportAll = () => this.exportAs('png');
@@ -2368,7 +2385,7 @@ class Component extends DCLogic {
     const ax = this.state.ax || {}, axTg = slides.map(s => ({ v: s.vk, label: s.slideLabel + ' · ' + (s.name.length > 26 ? s.name.slice(0, 26) + '…' : s.name) }));
     const ex = this.state.exporting;
     return {
-      slides, empty: !slides.length, notAdded, hasNotAdded: !!notAdded.length, notAddedCount: notAdded.length + (notAdded.length === 1 ? ' line' : ' lines'), title: this.state.title, onTitle: this.onTitle, toggleTitle: this.toggleTitle, hasTitle: !!(this.state.showTitle && this.state.title.trim()), titleOn: !!this.state.showTitle, tglBg: this.state.showTitle ? '#5d1fec' : '#d9d6cc', tglX: this.state.showTitle ? '20px' : '2px', shuffle: this.shuffle, traditional: this.traditional, taRef: this.taRef, hlRef: this.hlRef, toggleBold: this.toggleBold, ...this.dimVals(), sizeOptions: this.sizeOptions(), sizeChoices: this.sizeChoices(), sizeVal: this.state.size || 'std', onSize: this.onSize, ...this.stepVals(), showZoom: !!this.state.zoom, closeZoom: this.closeZoom, openZoomAx: this.openZoomAx, zoomBoxRef: this.zoomBoxRef, zoomRef: this.zoomRef, zoomScale: (this.state.zoomW || 1000) / this.dims().W, aspectNum: this.dims().W / this.dims().H, hasOrder: !!this.state.order, resetOrder: this.resetOrder, showExample: !!this.state.showExample, showIllus: !!this.state.illus, openIllus: this.openIllus, closeIllus: this.closeIllus, exampleRows: this.exampleRows(), openExample: this.openExample, closeExample: this.closeExample, stop: this.stop, text: this.state.text, error: this.state.error,
+      slides, empty: !slides.length, notAdded, hasNotAdded: !!notAdded.length, notAddedCount: notAdded.length + (notAdded.length === 1 ? ' line' : ' lines'), title: this.state.title, onTitle: this.onTitle, toggleTitle: this.toggleTitle, hasTitle: !!(this.state.showTitle && this.state.title.trim()), titleOn: !!this.state.showTitle, tglBg: this.state.showTitle ? '#5d1fec' : '#d9d6cc', tglX: this.state.showTitle ? '20px' : '2px', shuffle: this.shuffle, traditional: this.traditional, taRef: this.taRef, hlRef: this.hlRef, toggleBold: this.toggleBold, ...this.dimVals(), sizeOptions: this.sizeOptions(), sizeChoices: this.sizeChoices(), sizeVal: this.state.size || 'std', onSize: this.onSize, ...this.stepVals(), tipsOn: !!this.state.tips, openTips: this.openTips, closeTips: this.closeTips, showZoom: !!this.state.zoom, closeZoom: this.closeZoom, openZoomAx: this.openZoomAx, zoomBoxRef: this.zoomBoxRef, zoomRef: this.zoomRef, zoomScale: (this.state.zoomW || 1000) / this.dims().W, aspectNum: this.dims().W / this.dims().H, hasOrder: !!this.state.order, resetOrder: this.resetOrder, showExample: !!this.state.showExample, showIllus: !!this.state.illus, openIllus: this.openIllus, closeIllus: this.closeIllus, exampleRows: this.exampleRows(), openExample: this.openExample, closeExample: this.closeExample, stop: this.stop, text: this.state.text, error: this.state.error,
       maxLines: this.props.maxLines ?? 5,
       summary: slides.length ? `${slides.length} screens` + (passages ? ` from ${passages} passage${passages === 1 ? '' : 's'}` : '') + (nExtra ? `, ${nExtra} illustration` : '') : '',
       axNotes: ax.notes || '', axOnNotes: this.axOnNotes, axRegen: this.axRegen, axClear: this.axClear, axTidy: this.axTidy, axTidyLabel: ax.undo == null ? 'Tidy notes' : 'Undo tidy', axTidyStyle: { padding: '8px 14px', border: '1px solid ' + ((ax.notes || '').trim() ? '#000' : 'rgba(0,0,0,0.25)'), borderRadius: 999, background: '#fff', color: (ax.notes || '').trim() ? '#000' : 'rgba(0,0,0,0.45)', fontFamily: 'var(--font-sans)', fontSize: 14, cursor: 'pointer' }, axAdd: this.axAdd, axErr: ax.err || '', axMsg: ax.msg || '', axReady: !!(ax.notes || '').trim(), axBoxRef: this.axBoxRef, axRef: this.axRef, axScale: (this.state.axW || 380) / this.dims().W, axWhere: ax.where || 'after', axOnWhere: this.axOnWhere, axTarget: axTg.some(o => o.v === ax.target) ? ax.target : (axTg.length ? axTg[axTg.length - 1].v : ''), axOnTarget: this.axOnTarget, axTargets: axTg,
