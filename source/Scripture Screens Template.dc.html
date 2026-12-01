@@ -596,6 +596,14 @@ class Component extends DCLogic {
   }
 
   clean(s) { return s.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\u00a0/g, ' '); }
+  // XML cannot carry most control characters, and html-to-image draws a slide
+  // by loading the slide's own markup as an SVG image - so one stray control
+  // character anywhere on a screen makes that SVG unparseable and the whole
+  // export dies. They draw as nothing, so drop them as the words are painted
+  // rather than let them reach the exporter. Not in hlHtml: the Step 3 overlay
+  // has to keep every character the textarea has, at the width the textarea
+  // gives it, or the two layers drift apart.
+  xmlText(x) { return String(x).replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, ''); }
   toChars(line) {
     const out = []; let bold = false, i = 0;
     while (i < line.length) {
@@ -698,16 +706,16 @@ class Component extends DCLogic {
   // The reference is painted here for the same reason the verse is: anything
   // the renderer owns it also diffs, and contenteditable rebuilds these nodes.
   refHtml(s) {
-    const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = x => this.xmlText(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return esc(s.ref) + (s.trans ? '<span style="font-size:0.5em; letter-spacing:0.22em; margin-left:0.7em;">' + esc(s.trans) + '</span>' : '');
   }
   paintRefEl(k) {
     const el = this._rEls && this._rEls[k];
     if (!el || !el.isConnected || this._editKey === 'r:' + k) return;
     const s = (this.slides || []).find(x => x.key === k && x.isText);
-    if (!s || el.dataset.rkey === s.rkey) return;
+    if (!s || el._rkey === s.rkey) return;
     el.innerHTML = this.refHtml(s);
-    el.dataset.rkey = s.rkey;
+    el._rkey = s.rkey;
   }
   // A reference that no longer reads as one would quietly stop being a passage
   // and take its screen with it, so an edit that does not parse is refused and
@@ -722,7 +730,7 @@ class Component extends DCLogic {
   }
   commitRef(k, pi, el) {
     const P = (this._passages || [])[pi], text = this.state.text;
-    const revert = () => { if (el) { delete el.dataset.rkey; this.paintRefEl(k); } };
+    const revert = () => { if (el) { el._rkey = null; this.paintRefEl(k); } };
     if (!el || !P || P.rb == null) return revert();
     const t = this.clean(el.textContent || '').replace(/\s+/g, ' ').trim();
     // The matched span carries whatever separated the reference from the verse,
@@ -756,13 +764,13 @@ class Component extends DCLogic {
         // bold to mean here. Block it rather than show it and lose it on blur.
         if ((e.metaKey || e.ctrlKey) && !e.altKey && /^[biu]$/i.test(e.key)) { e.preventDefault(); }
         else if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
-        else if (e.key === 'Escape') { e.preventDefault(); this._editKey = null; delete el.dataset.rkey; this.paintRefEl(k); el.blur(); }
+        else if (e.key === 'Escape') { e.preventDefault(); this._editKey = null; el._rkey = null; this.paintRefEl(k); el.blur(); }
       });
     });
     return this.rFns[k];
   }
   verseHtml(s) {
-    const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = x => this.xmlText(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return (s.tokens || []).map(t => (t.kw
       ? '<span data-kw="1" style="font-family:var(--font-grotesque); text-transform:uppercase; color:' + t.color + '; font-size:' + t.fs + '; line-height:' + t.klh + '; position:relative; top:' + t.top + ';">' + esc(t.text) + '</span>'
       : '<span>' + esc(t.text) + '</span>') + (t.br ? '<br>' : '')).join('');
@@ -771,9 +779,9 @@ class Component extends DCLogic {
     const el = this._vEls && this._vEls[k];
     if (!el || !el.isConnected || this._editKey === k) return;
     const s = (this.slides || []).find(x => x.key === k && x.isText);
-    if (!s || el.dataset.vkey === s.vkey) return;
+    if (!s || el._vkey === s.vkey) return;
     el.innerHTML = this.verseHtml(s);
-    el.dataset.vkey = s.vkey;
+    el._vkey = s.vkey;
     el.style.zoom = '';
   }
   // Write a slide's words back into the document text. A passage's words sit at
@@ -872,7 +880,7 @@ class Component extends DCLogic {
           if (e.key === 'b' || e.key === 'B') this.toggleBoldVerse(k, pi, ci, el);
         }
         else if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
-        else if (e.key === 'Escape') { e.preventDefault(); this._editKey = null; el.style.zoom = ''; delete el.dataset.vkey; this.paintVerse(k); el.blur(); }
+        else if (e.key === 'Escape') { e.preventDefault(); this._editKey = null; el.style.zoom = ''; el._vkey = null; this.paintVerse(k); el.blur(); }
       });
     });
     return this.vFns[k];
@@ -920,9 +928,9 @@ class Component extends DCLogic {
     if (z.src === 'ax') { notes = (a.notes || '').trim(); attempt = a.attempt || 0; pair = this.pairFor(attempt); }
     else { const e = (this.state.extras || []).find(x => x.id === z.id); if (e) { notes = e.notes; attempt = e.attempt; pair = e.pair; } }
     const key = notes + '|' + attempt + '|' + pair + '|' + D.id;
-    if (el.dataset.key === key) return;
+    if (el._paintKey === key) return;
     el.innerHTML = notes ? this.renderExtra(this.parseNotes(notes), attempt, D, pair) : '';
-    el.dataset.key = key; this.fitScreen(el);
+    el._paintKey = key; this.fitScreen(el);
   }
   openIllus = () => this.setState({ illus: true });
   closeIllus = () => this.setState({ illus: false });
@@ -1178,7 +1186,7 @@ class Component extends DCLogic {
   renderExtra(m, attempt, D, pairName) {
     if (!m) return '';
     const P = Component.PAIRS[pairName] || Component.PAIRS['Violet / Lemon'], bg = P[0], text = P[1], accent = P[2], k = D.k;
-    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), fs = n => 'calc(' + Math.round(n * k) + 'px * var(--s))', px = n => Math.round(n * k) + 'px';
+    const esc = s => this.xmlText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), fs = n => 'calc(' + Math.round(n * k) + 'px * var(--s))', px = n => Math.round(n * k) + 'px';
     const lum = hex => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255; };
     const ink = hex => lum(hex) > 0.6 ? '#000' : '#fff', rgba = (hex, a) => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return 'rgba(' + v.join(',') + ',' + a + ')'; };
     const lc = Math.abs(lum(accent) - lum(bg)) < 0.35 ? text : accent, titleColor = bg === '#000' ? accent : text, pad = Math.round(110 * k), side = D.wide ? Math.round(D.W * 0.12) : Math.round(150 * k);
@@ -1208,9 +1216,9 @@ class Component extends DCLogic {
   syncAx() {
     const el = this.axEl, a = this.state.ax; if (!el) return;
     const notes = (a.notes || '').trim(), D = this.dims(), key = notes + '|' + (a.attempt || 0) + '|' + D.id + '|' + (this.state.extras || []).length;
-    if (el.dataset.key === key) return;
+    if (el._paintKey === key) return;
     el.innerHTML = notes ? this.renderExtra(this.parseNotes(notes), a.attempt || 0, D, this.pairFor(a.attempt || 0)) : '';
-    el.dataset.key = key; this.fitScreen(el);
+    el._paintKey = key; this.fitScreen(el);
   }
   axRef = el => { this.axEl = el; this.syncAx(); };
   axBoxRef = el => {
@@ -1223,7 +1231,7 @@ class Component extends DCLogic {
     const e = (this.state.extras || []).find(x => x.id === id), el = this._exEls && this._exEls[id];
     if (!e || !el || !el.isConnected) return;
     const D = this.dims(), key = e.id + '|' + e.notes + '|' + e.attempt + '|' + e.pair + '|' + D.id;
-    if (el.dataset.key !== key) { el.innerHTML = this.renderExtra(this.parseNotes(e.notes), e.attempt, D, e.pair); el.dataset.key = key; this.fitScreen(el); }
+    if (el._paintKey !== key) { el.innerHTML = this.renderExtra(this.parseNotes(e.notes), e.attempt, D, e.pair); el._paintKey = key; this.fitScreen(el); }
   }
   // A *SCREEN slide the user has restyled is drawn by the same engine the
   // Illustration Screens in Step 4 use: its own text becomes the notes, and
@@ -1232,7 +1240,7 @@ class Component extends DCLogic {
     const info = this._styled && this._styled[k], el = this._stEls && this._stEls[k];
     if (!info || !el || !el.isConnected) return;
     const D = this.dims(), key = k + '|' + info.text + '|' + info.attempt + '|' + info.pair + '|' + D.id;
-    if (el.dataset.key !== key) { el.innerHTML = this.renderExtra(this.parseNotes(info.text), info.attempt, D, info.pair); el.dataset.key = key; this.fitScreen(el); }
+    if (el._paintKey !== key) { el.innerHTML = this.renderExtra(this.parseNotes(info.text), info.attempt, D, info.pair); el._paintKey = key; this.fitScreen(el); }
   }
   extraSlide(e) {
     const k = 'x:' + e.id;
@@ -1617,9 +1625,29 @@ class Component extends DCLogic {
       const out = zip ? await zip.generateAsync({ type: 'blob' }) : await pptx.write({ outputType: 'blob' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = this.exportName() + (zip ? '.zip' : '.pptx');
       document.body.appendChild(a); a.click(); a.remove();
-    } catch (err) { this.setState({ error: 'Export failed: ' + (err && err.message || err) }); }
+    } catch (err) { this.setState({ error: 'Export failed: ' + this.exportWhy(err) }); }
     this.setState({ exporting: null });
   };
+  // A picture that will not load rejects with an error Event, not an Error, and
+  // an Event printed as a message reads "[object Event]" - the cause thrown
+  // away. Dig it back out: html-to-image draws each slide by loading the
+  // slide's own markup as an SVG image, so for that image the XML parse error
+  // names the real fault exactly.
+  exportWhy(err) {
+    if (err && typeof err.message === 'string' && err.message) return err.message;
+    const t = err && (err.target || err.srcElement);
+    if (t && t.tagName) {
+      const src = String(t.src || t.href || ''), m = /^data:image\/svg\+xml[^,]*,/.exec(src);
+      if (!m) return 'could not load ' + t.tagName.toLowerCase() + (src ? ' ' + src.slice(0, 120) : '');
+      let why = '';
+      try {
+        const p = new DOMParser().parseFromString(decodeURIComponent(src.slice(m[0].length)), 'image/svg+xml').querySelector('parsererror');
+        if (p) why = String(p.textContent).replace(/This page contains the following errors:/i, '').replace(/Below is a rendering[\s\S]*$/i, '').replace(/\s+/g, ' ').trim();
+      } catch (e) {}
+      return 'a slide could not be drawn as a picture' + (why ? ' - ' + why : '');
+    }
+    return String(err && err.message || err);
+  }
   dimVals() {
     const D = this.dims(), gw = this.state.gridW || 900, gap = 24, min = Math.min(gw, D.W > 2000 ? 720 : 460);
     const cols = Math.max(1, Math.floor((gw + gap) / (min + gap))), colW = (gw - gap * (cols - 1)) / cols;
