@@ -30,6 +30,8 @@
       <span style="font-size:14px; color:#555;">{{ summary }}</span>
       <x-import component-from-global-scope="FuturesChurchDesignSystem_511f8a.Button" variant="secondary" onClick="{{ shuffle }}" hint-size="160px,44px">Shuffle colours</x-import>
       <x-import component-from-global-scope="FuturesChurchDesignSystem_511f8a.Button" variant="secondary" onClick="{{ traditional }}" hint-size="190px,44px">Traditional colours</x-import>
+      <x-import component-from-global-scope="FuturesChurchDesignSystem_511f8a.Button" variant="secondary" onClick="{{ openSeason }}" hint-size="180px,44px">Seasonal colours</x-import>
+      <sc-if value="{{ seasonOn }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex; align-items:center; gap:8px; padding:6px 6px 6px 14px; border:1px solid #000; border-radius:999px; background:#5d1fec; color:#fff; font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.16em; text-transform:uppercase; white-space:nowrap;">{{ seasonName }}<button onClick="{{ clearSeason }}" aria-label="Back to brand colours" title="Back to brand colours" style="flex:none; width:22px; height:22px; padding:0; border:none; border-radius:999px; background:rgba(255,255,255,0.25); color:#fff; font-family:var(--font-sans); font-size:14px; line-height:1; cursor:pointer;">×</button></span></sc-if>
       <sc-if value="{{ hasOrder }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="FuturesChurchDesignSystem_511f8a.Button" variant="secondary" onClick="{{ resetOrder }}" hint-size="140px,44px">Reset order</x-import></sc-if>
       <button onClick="{{ toggleMenu }}" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" disabled="{{ exportDisabled }}" style="position:fixed; right:max(32px, calc((100vw - 1400px) / 2)); bottom:40px; z-index:40; animation:{{ exportAnim }}; outline:2px solid #fff; filter:drop-shadow(0 0 14px rgba(142,99,255,0.85)) drop-shadow(0 0 4px rgba(255,255,255,0.6)); box-shadow:0 3px 0 #000, 0 10px 28px rgba(0,0,0,0.28); display:flex; align-items:stretch; padding:0; border:1px solid #000; border-radius:999px; overflow:hidden; background:#000; cursor:pointer; opacity:{{ exportOpacity }}; transition:opacity 150ms ease-out, transform 150ms ease-out;" style-hover="opacity:0.88;" style-active="transform:scale(0.97);">
         <span style="flex:none; white-space:nowrap; display:flex; align-items:center; padding:0 16px 0 20px; background:#5d1fec; color:#fff; font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.2em; text-transform:uppercase;">Step 5</span>
@@ -49,6 +51,7 @@
         </div>
       </sc-if>
       <input type="file" accept=".docx,.pdf,.odt,.rtf,.txt,.md,.html,.htm,.pages,.doc" ref="{{ fileRef }}" onChange="{{ onFile }}" style="display:none;">
+      <input type="file" accept="image/*,.pdf" ref="{{ chartRef }}" onChange="{{ onChartFile }}" style="display:none;">
     </div>
   </header>
   <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
@@ -165,6 +168,86 @@
       </sc-for>
     </section>
   </main>
+  <sc-if value="{{ seasonOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeSeason }}" style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.6); display:flex; align-items:flex-start; justify-content:center; padding:48px 20px; overflow:auto; box-sizing:border-box;">
+      <div onClick="{{ stop }}" style="width:100%; max-width:880px; background:#fff; border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 28px; border-bottom:1px solid #000;">
+          <div style="font-family:var(--font-display); font-weight:300; font-size:28px; line-height:1.1;">Seasonal <span style="font-family:var(--font-grotesque); text-transform:uppercase; color:#5d1fec;">colours</span></div>
+          <button onClick="{{ closeSeason }}" aria-label="Close" style="border:none; background:none; font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; color:#000; padding:8px;">Close</button>
+        </div>
+        <div style="padding:24px 28px; background:#f2f0ea; display:flex; flex-direction:column; gap:20px;">
+          <button onClick="{{ pickChart }}" onDragOver="{{ chartOver }}" onDragLeave="{{ chartLeave }}" onDrop="{{ chartDrop }}" style="display:flex; flex-direction:column; align-items:center; gap:8px; padding:34px 24px; border:2px dashed {{ chartBorder }}; border-radius:14px; background:{{ chartBg }}; color:{{ chartFg }}; cursor:pointer; text-align:center; transition:background 150ms ease-out;">
+            <span style="font-family:var(--font-display); font-weight:300; font-size:26px; line-height:1.1;">Drop a colour chart here</span>
+            <span style="font-family:var(--font-sans); font-size:14px; opacity:0.8;">or click to choose one — a picture of the swatches (.png, .jpg, .webp) or a .pdf</span>
+          </button>
+          <sc-if value="{{ hasBusy }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-family:var(--font-sans); font-size:14px; color:#5d1fec;">{{ seasonBusy }}</div></sc-if>
+          <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:12px 14px; border:1px solid #c45236; border-radius:10px; background:#fff; font-family:var(--font-sans); font-size:14px; color:#c45236;">{{ seasonErr }}</div></sc-if>
+          <sc-if value="{{ hasSaved }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#555;">Saved charts</span>
+              <sc-for list="{{ savedSets }}" as="v"><button onClick="{{ v.use }}" style="padding:6px 14px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:13px; cursor:pointer;" style-hover="background:#ffff5f;">{{ v.name }}</button></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasSwatches }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#555;">Colours found — {{ swatchNote }}</div>
+              <div style="font-family:var(--font-sans); font-size:12px; line-height:1.45; color:#555;">A PNG or PDF chart gives the exact codes. A JPEG can shift a colour by a shade, so type the code from your brand sheet if it has to match exactly.</div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="6">
+                  <button onClick="{{ w.toggle }}" aria-pressed="{{ w.on }}" title="{{ w.title }}" style="display:flex; align-items:center; gap:8px; padding:5px 14px 5px 5px; border:1px solid #000; border-radius:999px; background:{{ w.chipBg }}; color:{{ w.chipFg }}; opacity:{{ w.chipOpacity }}; cursor:pointer; font-family:var(--font-sans); font-size:13px;">
+                    <span style="display:block; width:24px; height:24px; border-radius:999px; border:1px solid rgba(0,0,0,0.3); background:{{ w.hex }};"></span>
+                    <span>{{ w.label }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#555;">Name this chart</span>
+                <input value="{{ setName }}" onChange="{{ onSetName }}" placeholder="Christmas" aria-label="Name this colour chart" style="flex:1 1 200px; min-width:140px; font-family:var(--font-sans); font-size:14px; padding:9px 12px; border:1px solid rgba(0,0,0,0.25); border-radius:10px; background:#fff; color:#000;">
+              </div>
+              <sc-for list="{{ seasonRows }}" as="r" hint-placeholder-count="3">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px; border:1px solid rgba(0,0,0,0.15); border-radius:12px; background:#fff;">
+                  <div style="flex:none; width:132px; height:74px; border-radius:6px; overflow:hidden; background:{{ r.bg }}; color:{{ r.text }}; display:flex; align-items:center; padding:10px 12px; box-sizing:border-box; font-family:var(--font-display); font-weight:300; font-size:15px; line-height:1.15;"><span>and the <span style="font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.08em; text-transform:uppercase; color:{{ r.accent }};">Word</span> was God</span></div>
+                  <div style="flex:1 1 260px; min-width:200px; display:flex; flex-direction:column; gap:8px;">
+                    <input value="{{ r.name }}" onChange="{{ r.onName }}" aria-label="Pairing name" style="width:100%; box-sizing:border-box; font-family:var(--font-sans); font-size:13px; padding:7px 10px; border:1px solid rgba(0,0,0,0.2); border-radius:8px; background:#fff; color:#000;">
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                        <span style="flex:none; width:96px; font-family:var(--font-grotesque); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#555; white-space:nowrap;">Background</span>
+                        <select value="{{ r.bg }}" onChange="{{ r.onBg }}" aria-label="Background colour" style="flex:1 1 110px; min-width:100px; font-family:var(--font-sans); font-size:12px; padding:6px 8px; border:1px solid rgba(0,0,0,0.2); border-radius:8px; background:#fff; color:#000;"><sc-for list="{{ r.opts }}" as="o"><option value="{{ o.hex }}">{{ o.label }}</option></sc-for></select>
+                        <input value="{{ r.bg }}" onChange="{{ r.onBgHex }}" aria-label="Background hex code" spellcheck="false" title="Type the exact hex from your brand sheet" style="flex:none; width:88px; font-family:var(--font-sans); font-size:12px; padding:6px 8px; border:1px solid rgba(0,0,0,0.2); border-radius:8px; background:#fff; color:#000;">
+                      </div>
+                      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                        <span style="flex:none; width:96px; font-family:var(--font-grotesque); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#555; white-space:nowrap;">Keyword</span>
+                        <select value="{{ r.accent }}" onChange="{{ r.onAccent }}" aria-label="Keyword colour" style="flex:1 1 110px; min-width:100px; font-family:var(--font-sans); font-size:12px; padding:6px 8px; border:1px solid rgba(0,0,0,0.2); border-radius:8px; background:#fff; color:#000;"><sc-for list="{{ r.opts }}" as="o"><option value="{{ o.hex }}">{{ o.label }}</option></sc-for></select>
+                        <input value="{{ r.accent }}" onChange="{{ r.onAccentHex }}" aria-label="Keyword hex code" spellcheck="false" title="Type the exact hex from your brand sheet" style="flex:none; width:88px; font-family:var(--font-sans); font-size:12px; padding:6px 8px; border:1px solid rgba(0,0,0,0.2); border-radius:8px; background:#fff; color:#000;">
+                      </div>
+                      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                        <span style="flex:none; width:96px; font-family:var(--font-grotesque); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#555; white-space:nowrap;">Body text</span>
+                        <button onClick="{{ r.onInk }}" title="Body text can only be black or white, so the ray mark beside the reference matches it" style="flex:none; padding:6px 14px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:12px; cursor:pointer;" style-hover="background:#ffff5f;">{{ r.inkLabel }}</button>
+                        <button onClick="{{ r.onDelete }}" aria-label="Remove this pairing" title="Remove this pairing" style="flex:none; margin-left:auto; width:30px; height:30px; padding:0; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:18px; line-height:1; cursor:pointer;" style-hover="background:#ffff5f;">×</button>
+                      </div>
+                    </div>
+                    <sc-if value="{{ r.warn }}" hint-placeholder-val="{{ false }}"><span style="font-family:var(--font-sans); font-size:12px; color:#c45236;">{{ r.warnText }}</span></sc-if>
+                  </div>
+                </div>
+              </sc-for>
+              <button onClick="{{ addRow }}" style="align-self:flex-start; padding:8px 16px; border:1px dashed #000; border-radius:999px; background:none; color:#000; font-family:var(--font-sans); font-size:13px; cursor:pointer;" style-hover="background:#fff;">Add a pairing</button>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:18px 28px; border-top:1px solid #000; background:#fff;">
+          <span style="font-family:var(--font-sans); font-size:13px; color:#555;">{{ seasonFoot }}</span>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <sc-if value="{{ canForget }}" hint-placeholder-val="{{ false }}"><button onClick="{{ forgetSeason }}" style="padding:10px 18px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="background:#ffff5f;">Forget this chart</button></sc-if>
+            <button onClick="{{ applySeason }}" disabled="{{ applyOff }}" style="padding:10px 22px; border:1px solid #000; border-radius:999px; background:#000; color:#fff; font-family:var(--font-sans); font-size:15px; cursor:pointer; box-shadow:0 2px 0 #000;" style-hover="opacity:0.88;">Use these colours</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
   <sc-if value="{{ showExample }}" hint-placeholder-val="{{ false }}">
     <div onClick="{{ closeExample }}" style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.6); display:flex; align-items:flex-start; justify-content:center; padding:48px 20px; overflow:auto; box-sizing:border-box;">
       <div onClick="{{ stop }}" style="width:100%; max-width:760px; background:#fff; border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
@@ -241,6 +324,18 @@ class Component extends DCLogic {
     'Ink / Sky Blue': ['#000', '#fff', '#62b4ff']
   };
   static CYCLE = ['Violet / Lemon', 'Orange / Violet', 'Ink / Lemon', 'Sky Blue / Violet', 'Ginger / Lemon', 'Lemon / Violet', 'Ink / Pink', 'Judge Gray / Lemon', 'Pink / Lemon', 'Ink / Orange', 'Brown / Lemon', 'Ink / Sky Blue'];
+  static SEASON_KEY = 'fcSeasonalPalettes';
+  static SWATCH_MERGE = 38;
+  static FLAT_PLATEAU = 0.15;
+  static NAMED = [['Black', '#000000'], ['Ink', '#141414'], ['Charcoal', '#3a3a3a'], ['Slate', '#5c6672'], ['Grey', '#8a8a8a'], ['Silver', '#c9c9c9'], ['White', '#ffffff'], ['Cream', '#f4ead8'], ['Sand', '#e3d2ab'], ['Gold', '#d4a017'], ['Amber', '#f5a623'], ['Orange', '#ff8432'], ['Ginger', '#c45236'], ['Terracotta', '#b4573a'], ['Brown', '#765020'], ['Olive', '#6b6b2f'], ['Moss', '#4a6b3a'], ['Green', '#1f7a3d'], ['Holly', '#0f5132'], ['Emerald', '#0f9b6c'], ['Teal', '#11867f'], ['Sky', '#62b4ff'], ['Blue', '#1f6feb'], ['Navy', '#10224f'], ['Violet', '#5d1fec'], ['Purple', '#7b3fa0'], ['Plum', '#5c2846'], ['Magenta', '#c2185b'], ['Pink', '#e444b9'], ['Rose', '#e8738f'], ['Red', '#d8232a'], ['Crimson', '#9b1b30'], ['Scarlet', '#ef3e36'], ['Lemon', '#ffff5f'], ['Lime', '#9fd356']];
+  static cleanHex(v) { const s = String(v == null ? '' : v).trim().replace(/^#/, ''); if (!/^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/.test(s)) return ''; const f = s.length === 3 ? s.split('').map(c => c + c).join('') : s; return '#' + f.toLowerCase(); }
+  static rgbOf(h) { const s = String(h || '').replace('#', ''), f = s.length === 3 ? s.split('').map(c => c + c).join('') : (s + '000000').slice(0, 6); return [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16) || 0); }
+  static hexOf(v) { return '#' + v.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join(''); }
+  static relLum(v) { const c = v.map(n => { const s = n / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  static ratio(a, b) { const x = Component.relLum(Component.rgbOf(a)), y = Component.relLum(Component.rgbOf(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  static gap(a, b) { const p = Component.rgbOf(a), q = Component.rgbOf(b), rm = (p[0] + q[0]) / 2, dr = p[0] - q[0], dg = p[1] - q[1], db = p[2] - q[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); }
+  static inkOn(bg) { return Component.ratio(bg, '#000') >= Component.ratio(bg, '#fff') ? '#000' : '#fff'; }
+  static nameOf(hex) { let best = Component.NAMED[0], bd = Infinity; for (const n of Component.NAMED) { const d = Component.gap(hex, n[1]); if (d < bd) { bd = d; best = n; } } return best[0]; }
   static BOOKS = new Set('lorem ipsum dolor amet genesis gen gn ge exodus exod exo ex leviticus lev lv le numbers num nu nm deuteronomy deut dt de joshua josh jos jsh judges judg jdg jg ruth rth ru samuel sam sa sm kings kgs ki kg chronicles chron chr ch ezra ezr nehemiah neh ne esther esth est job jb psalm psalms ps psa pss psm pslm proverbs prov prv pro pr ecclesiastes eccl eccles ecc ec qoheleth qoh song songs sos sg canticles cant isaiah isa is jeremiah jer jr lamentations lam la ezekiel ezek ezk eze daniel dan dn da hosea hos ho joel jl amos am obadiah obad oba ob jonah jon jnh micah mic mi nahum nah na habakkuk hab hb zephaniah zeph zep haggai hag hg zechariah zech zec malachi mal ml matthew matt mat mt mark mk mrk mr luke lk luk lu john jn jhn joh acts act ac romans rom ro rm corinthians cor co galatians gal ga ephesians eph ep philippians phil php phi colossians col cl thessalonians thess thes th timothy tim tm titus tit tt philemon philem phlm phm hebrews heb james jas jam peter pet pt pe jude jud revelation revelations rev re apocalypse apoc'.split(' '));
   static NOT_BOOKS = new Set('a an and as at about around before but by for from in into of on or the this that to until till with when while you your we our it its is was were be been see read page pages point points step steps part parts section sections week weeks day days session sessions chapter chapters level levels room rooms service services doors time times note notes slide slides question questions prayer illustration example examples intro outro cost price age ages year years team teams group groups option options round item items scene track title heading figure fig table line lines number vol volume ref reference verse verses'.split(' '));
   static PLACEHOLDER = [
@@ -271,7 +366,7 @@ class Component extends DCLogic {
   state = { title: '', showTitle: false, size: 'std', gridW: 0, text: Component.PLACEHOLDER, overrides: {}, images: [], order: null, open: { 2: false, 3: false, 4: false }, scale: 0.24, exporting: null, error: '', drag: false, extras: [], ax: { notes: '', err: '', msg: '', undo: null, attempt: 0, where: 'after', target: '', seqOn: false, seqMode: 'highlight', step: 0 } };
   nodes = {}; refFns = {}; pairFns = {}; selFns = {};
 
-  componentDidMount() { this.paintHl(); document.addEventListener('pointerdown', this.dragDown, true); document.addEventListener('click', this.clickGuard, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.axEl) this.fitScreen(this.axEl); Object.values(this._exEls || {}).forEach(el => el.isConnected && this.fitScreen(el)); }); window.addEventListener('keydown', this.onKey); window.addEventListener('dragenter', this.onWinDragEnter, true); window.addEventListener('dragover', this.onWinDragOver, true); window.addEventListener('drop', this.onWinDrop, true); window.addEventListener('dragend', this.dragOff, true); this.checkFit(); this._pulseT = setTimeout(() => this.setState({ pulse: true }), 30000); }
+  componentDidMount() { this.paintHl(); this.restoreSeason(); document.addEventListener('pointerdown', this.dragDown, true); document.addEventListener('click', this.clickGuard, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.axEl) this.fitScreen(this.axEl); Object.values(this._exEls || {}).forEach(el => el.isConnected && this.fitScreen(el)); }); window.addEventListener('keydown', this.onKey); window.addEventListener('dragenter', this.onWinDragEnter, true); window.addEventListener('dragover', this.onWinDragOver, true); window.addEventListener('drop', this.onWinDrop, true); window.addEventListener('dragend', this.dragOff, true); this.checkFit(); this._pulseT = setTimeout(() => this.setState({ pulse: true }), 30000); }
   componentDidUpdate() { this.paintHl(); (this.slides || []).forEach(s => { if (s.isText) { this.paintVerse(s.key); this.paintRefEl(s.key); } }); this.reselectVerse(); this.checkFit(); this.syncAx(); this.syncZoom(); Object.keys(this._exEls || {}).forEach(id => this.paintExtra(id)); Object.keys(this._stEls || {}).forEach(k => this.paintStyled(k)); }
   checkFit() {
     clearTimeout(this._fitT);
@@ -315,7 +410,7 @@ class Component extends DCLogic {
   resetOrder = () => this.setState({ order: null });
   dragDown = e => {
     if (this._drag || (e.button !== undefined && e.button !== 0)) return;
-    const s = this.state; if (s.illus || s.zoom || s.showExample || s.menu) return;
+    const s = this.state; if (s.illus || s.zoom || s.showExample || s.menu || s.seasonOpen) return;
     const t = e.target; if (!t || !t.closest || t.closest('button, select, input, textarea, a, label, [contenteditable="true"]')) return;
     const card = t.closest('[data-vk]'); if (!card) return;
     const r = card.getBoundingClientRect();
@@ -404,16 +499,16 @@ class Component extends DCLogic {
   };
   dragHold = () => { clearTimeout(this._dragT); this._dragT = setTimeout(this.dragOff, 250); };
   dragOff = () => { clearTimeout(this._dragT); if (this.state.drag) this.setState({ drag: false }); };
-  onWinDragEnter = e => { if (!this.hasFiles(e)) return; e.preventDefault(); if (!this.state.drag) this.setState({ drag: true }); this.dragHold(); };
+  onWinDragEnter = e => { if (this.state.seasonOpen || !this.hasFiles(e)) return; e.preventDefault(); if (!this.state.drag) this.setState({ drag: true }); this.dragHold(); };
   onWinDragOver = e => {
-    if (!this.hasFiles(e)) return;
+    if (this.state.seasonOpen || !this.hasFiles(e)) return;
     e.preventDefault();
     try { e.dataTransfer.dropEffect = 'copy'; } catch (err) {}
     if (!this.state.drag) this.setState({ drag: true });
     this.dragHold();
   };
   onWinDrop = e => {
-    if (!this.hasFiles(e)) return;
+    if (this.state.seasonOpen || !this.hasFiles(e)) return;
     e.preventDefault();
     this.dragOff();
     const f = e.dataTransfer.files && e.dataTransfer.files[0];
@@ -1004,7 +1099,7 @@ class Component extends DCLogic {
     this.setState(s => ({ order, extras: [...(s.extras || []), item], ax: { ...s.ax, notes: '', attempt: 0, step: 0, seqOn: false, err: '', undo: null, msg: this.axSeq() ? 'Added to your slides as ' + this.axRows() + ' steps.' : 'Added to your slides.' } }));
   };
   rayUrl(white) { const el = document.querySelector('img[data-ray="' + (white ? 'white' : 'black') + '"]'); return el ? el.src : ''; }
-  pairFor(attempt) { return Component.CYCLE[(((this.state.extras || []).length * 7) + attempt * 5) % Component.CYCLE.length]; }
+  pairFor(attempt) { const C = this.cycle(); return C[(((this.state.extras || []).length * 7) + attempt * 5) % C.length]; }
 
   // ---- Tidy notes ----------------------------------------------------
   // An illustration screen reads shape: line one is the title, every line
@@ -1227,7 +1322,7 @@ class Component extends DCLogic {
   // what it was before sequencing existed.
   renderExtra(m, attempt, D, pairName, seq, step) {
     if (!m) return '';
-    const P = Component.PAIRS[pairName] || Component.PAIRS['Violet / Lemon'], bg = P[0], text = P[1], accent = P[2], k = D.k;
+    const PP = this.pairs(), P = PP[pairName] || PP['Violet / Lemon'] || Component.PAIRS['Violet / Lemon'], bg = P[0], text = P[1], accent = P[2], k = D.k;
     const esc = s => this.xmlText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), fs = n => 'calc(' + Math.round(n * k) + 'px * var(--s))', px = n => Math.round(n * k) + 'px';
     const lum = hex => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255; };
     const ink = hex => lum(hex) > 0.6 ? '#000' : '#fff', rgba = (hex, a) => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return 'rgba(' + v.join(',') + ',' + a + ')'; };
@@ -1438,7 +1533,7 @@ class Component extends DCLogic {
     const maxLines = this.props.maxLines ?? 5, mode = this.props.colourMode ?? 'Cycle brand pairings', base = this.props.basePairing ?? 'Violet / Lemon';
     const D = this.dims(); const cnd = Object.keys(this.state.cond || {}).map(x => x + (this.state.cond[x] ? '+' : '-')).join(','); const key = this.state.text + '|' + maxLines + '|' + D.id + '|' + cnd;
     if (this._key !== key) { this._key = key; const ps = this.passages(this.state.text); this._passages = ps; this._plines = ps.map(p => p.lines); this._ptot = []; this._parsed = ps.map((p, pi) => { const pcs = this.pieces(p.chars), tot = pcs.reduce((a, q) => a + this.w(q), 0), co = (this.state.cond || {})[pi], condensed = tot > 8 * 36 * D.r && (co === undefined || !!co); this._ptot[pi] = tot; return this.chunk(pcs, condensed ? 8 * 36 * D.r * (92 / 72) : maxLines * 36 * D.r).map(c => ({ ref: p.ref, trans: p.trans, ps: c, cond: condensed, image: p.image })); }); }
-    const slides = []; const P = Component.PAIRS, names = Object.keys(P);
+    const slides = []; const P = this.pairs(), names = this.pairNames(), CY = this.cycle();
     this._parsed.forEach((chunks, pi) => chunks.forEach((c, ci) => {
       const k = pi + ':' + ci;
       if (c.image !== undefined) {
@@ -1457,8 +1552,8 @@ class Component extends DCLogic {
       // Restyling steps the pairing as well as the layout, the way Regenerate
       // does in Step 4, so each style reads as a different screen. A pairing
       // picked by hand on this slide still wins.
-      const pair = this.state.overrides[k] || this.state.overrides[pi + ':0'] || (styled ? Component.CYCLE[(pi * 7 + gen * 5) % Component.CYCLE.length] : this.state.trad ? 'Ink / Lemon' : mode === 'One pairing for all' ? base : Component.CYCLE[pi % Component.CYCLE.length]);
-      const [bg, text, accent] = P[pair] || P[base];
+      const pair = this.state.overrides[k] || this.state.overrides[pi + ':0'] || (styled ? CY[(pi * 7 + gen * 5) % CY.length] : this.state.trad ? 'Ink / Lemon' : mode === 'One pairing for all' && !this.state.season ? base : CY[pi % CY.length]);
+      const [bg, text, accent] = P[pair] || P[base] || Component.PAIRS['Violet / Lemon'];
       const W = c.ps.reduce((a, p) => a + this.w(p), 0);
       const auto = chunks.length === 1 && !c.cond && W <= 55 * D.r; this._auto = this._auto || {}; this._auto[k] = auto;
       const eo = (this.state.emph || {})[k], emph = eo === undefined ? auto : !!eo;
@@ -1529,7 +1624,7 @@ class Component extends DCLogic {
   }
   toggleMenu = () => { if (this.state.exporting != null) return; this.setState(s => ({ menu: !s.menu, pulse: false })); };
   closeMenu = () => this.setState({ menu: false });
-  onKey = e => { if (e.key === 'Escape' && this.state.menu) this.setState({ menu: false }); if (e.key === 'Escape' && this.state.illus) this.setState({ illus: false }); if (e.key === 'Escape' && this.state.zoom) this.setState({ zoom: null }); if ((e.key === 'b' || e.key === 'B') && (e.metaKey || e.ctrlKey) && !e.altKey && this.ta && document.activeElement === this.ta) { e.preventDefault(); this.toggleBold(); } };
+  onKey = e => { if (e.key === 'Escape' && this.state.seasonOpen) this.setState({ seasonOpen: false }); if (e.key === 'Escape' && this.state.menu) this.setState({ menu: false }); if (e.key === 'Escape' && this.state.illus) this.setState({ illus: false }); if (e.key === 'Escape' && this.state.zoom) this.setState({ zoom: null }); if ((e.key === 'b' || e.key === 'B') && (e.metaKey || e.ctrlKey) && !e.altKey && this.ta && document.activeElement === this.ta) { e.preventDefault(); this.toggleBold(); } };
   exportPng = () => this.exportAs('png');
   exportPptx = () => this.exportAs('pptx');
   exportAll = () => this.exportAs('png');
@@ -1742,8 +1837,202 @@ class Component extends DCLogic {
       return { label: s.label, note: s.note, on: this.sizeFns[s.id], bg: on ? '#000' : '#fff', fg: on ? '#fff' : '#000', noteFg: on ? '#ffff5f' : '#5d1fec' };
     });
   }
+  pairs() { const s = this.state.season; return s && s.pairs ? { ...Component.PAIRS, ...s.pairs } : Component.PAIRS; }
+  pairNames() { const s = this.state.season; return s && s.pairs ? [...Object.keys(s.pairs), ...Object.keys(Component.PAIRS)] : Object.keys(Component.PAIRS); }
+  cycle() { const s = this.state.season; return s && s.cycle && s.cycle.length ? s.cycle : Component.CYCLE; }
+  readSeasonStore() { try { const j = JSON.parse(window.localStorage.getItem(Component.SEASON_KEY) || 'null'); return j && Array.isArray(j.sets) ? j : { sets: [] }; } catch (e) { return { sets: [] }; } }
+  writeSeasonStore(v) { try { window.localStorage.setItem(Component.SEASON_KEY, JSON.stringify(v)); } catch (e) {} }
+  restoreSeason() {
+    const st = this.readSeasonStore(), set = st.sets.find(s => s.name === st.active);
+    if (set && set.pairs && Object.keys(set.pairs).length) this.setState({ season: set });
+  }
+  async chartCanvas(file) {
+    const nm = (file.name || '').toLowerCase();
+    if (/\.pdf$/.test(nm) || file.type === 'application/pdf') {
+      if (!window.pdfjsLib) await this.loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      const lib = window.pdfjsLib; if (!lib) throw new Error('the PDF reader did not load. Check your connection and try again.');
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise, pages = [], n = Math.min(pdf.numPages, 3);
+      for (let i = 1; i <= n; i++) {
+        const page = await pdf.getPage(i), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(2, 900 / (v0.width || 900)) });
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(vp.width)); c.height = Math.max(1, Math.ceil(vp.height));
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; pages.push(c);
+      }
+      if (!pages.length) throw new Error('that PDF has no pages to read.');
+      const W = Math.max(...pages.map(c => c.width)), H = pages.reduce((a, c) => a + c.height, 0);
+      const out = document.createElement('canvas'); out.width = W; out.height = H;
+      const g = out.getContext('2d'); let y = 0; pages.forEach(c => { g.drawImage(c, 0, y); y += c.height; });
+      return out;
+    }
+    let bmp = null;
+    try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
+    if (bmp) { const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); if (bmp.close) bmp.close(); return c; }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('that file could not be opened as a picture.')); i.src = url; });
+      const c = document.createElement('canvas'); c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      if (!c.width || !c.height) throw new Error('that picture has no size.');
+      c.getContext('2d').drawImage(img, 0, 0); return c;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  extractSwatches(cv) {
+    const k = Math.min(1, 320 / Math.max(cv.width, cv.height, 1));
+    const w = Math.max(3, Math.round(cv.width * k)), h = Math.max(3, Math.round(cv.height * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, w, h);
+    let d; try { d = g.getImageData(0, 0, w, h).data; } catch (e) { throw new Error('that picture could not be read in this browser.'); }
+    const at = (x, y) => (y * w + x) * 4, buckets = new Map(), exact = new Map(); let flat = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = at(x, y); if (d[i + 3] < 250) continue;
+      let ok = true;
+      const ns = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
+      for (let q = 0; q < 4; q++) { const j = ns[q]; if (d[j + 3] < 250 || Math.abs(d[j] - d[i]) > 6 || Math.abs(d[j + 1] - d[i + 1]) > 6 || Math.abs(d[j + 2] - d[i + 2]) > 6) { ok = false; break; } }
+      if (!ok) continue;
+      flat++;
+      const ek = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; exact.set(ek, (exact.get(ek) || 0) + 1);
+      const key = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3), b = buckets.get(key);
+      if (b) { b[0] += d[i]; b[1] += d[i + 1]; b[2] += d[i + 2]; b[3]++; } else buckets.set(key, [d[i], d[i + 1], d[i + 2], 1]);
+    }
+    if (!flat) return [];
+    const peaks = [...exact.values()].sort((a, b) => b - a);
+    if (peaks.slice(0, 5).reduce((a, x) => a + x, 0) / flat < Component.FLAT_PLATEAU) return [];
+    const list = [...buckets.values()].filter(b => b[3] >= Math.max(6, flat * 0.0015)).map(b => ({ hex: Component.hexOf([b[0] / b[3], b[1] / b[3], b[2] / b[3]]), n: b[3] })).sort((a, b) => b.n - a.n);
+    const out = [];
+    list.forEach(s => { const near = out.find(o => Component.gap(o.hex, s.hex) < Component.SWATCH_MERGE); if (near) near.n += s.n; else if (out.length < 16) out.push({ hex: s.hex, n: s.n }); });
+    out.sort((a, b) => b.n - a.n);
+    return out.map((s, i) => { const paper = Component.gap(s.hex, '#ffffff') < 36 && s.n / flat >= 0.22; return { hex: s.hex, share: s.n / flat, paper, name: Component.nameOf(s.hex), on: !paper && i < 12 }; });
+  }
+  buildRows(sw) {
+    const on = sw.filter(s => s.on), used = {};
+    return on.map((s, i) => {
+      const bg = s.hex, text = Component.inkOn(bg);
+      let accent = '', bestR = 0;
+      on.forEach(o => { if (o.hex === bg || Component.gap(o.hex, bg) < 95 || Component.gap(o.hex, text) < 95) return; const r = Component.ratio(o.hex, bg); if (r > bestR) { bestR = r; accent = o.hex; } });
+      let brand = false;
+      if (!accent || bestR < 2) { accent = text === '#fff' ? '#ffff5f' : '#5d1fec'; brand = true; }
+      let nm = s.name + ' / ' + Component.nameOf(accent), base = nm, n = 2;
+      while (used[nm] || Component.PAIRS[nm]) { nm = base + ' ' + n; n++; }
+      used[nm] = 1;
+      return { id: 'sp' + i + '-' + Math.floor(Math.random() * 46656).toString(36), name: nm, bg, text, accent, brand };
+    });
+  }
+  openSeason = () => {
+    const st = this.readSeasonStore(), cur = this.state.season;
+    this.setState({ seasonOpen: true, seasonErr: '', seasonBusy: '', sw: this.state.sw || [], rows: this.state.rows || (cur ? Object.keys(cur.pairs).map((k, i) => ({ id: 'cur' + i, name: k, bg: cur.pairs[k][0], text: cur.pairs[k][1], accent: cur.pairs[k][2], brand: false })) : []), setName: this.state.setName || (cur ? cur.name : ''), saved: st.sets.map(s => s.name) });
+  };
+  closeSeason = () => this.setState({ seasonOpen: false, seasonErr: '', seasonBusy: '' });
+  pickChart = () => { if (this.chartEl) this.chartEl.click(); };
+  chartRef = el => { this.chartEl = el; };
+  onChartFile = e => { const f = e.target.files && e.target.files[0]; if (f) this.loadChart(f); e.target.value = ''; };
+  chartOver = e => { e.preventDefault(); e.stopPropagation(); if (!this.state.chartDrag) this.setState({ chartDrag: true }); };
+  chartLeave = e => { e.preventDefault(); e.stopPropagation(); this.setState({ chartDrag: false }); };
+  chartDrop = e => { e.preventDefault(); e.stopPropagation(); this.setState({ chartDrag: false, drag: false }); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) this.loadChart(f); };
+  async loadChart(file) {
+    const nm = (file.name || '').toLowerCase();
+    if (!/\.(png|jpe?g|webp|gif|bmp|avif|pdf)$/.test(nm) && !/^image\//.test(file.type || '') && file.type !== 'application/pdf') {
+      this.setState({ seasonErr: 'That is not a picture or a PDF. Export the chart as a PNG, JPG or PDF and try again.', seasonBusy: '' }); return;
+    }
+    this.setState({ seasonBusy: 'Reading ' + file.name + '…', seasonErr: '' });
+    try {
+      const cv = await this.chartCanvas(file), sw = this.extractSwatches(cv);
+      if (sw.length < 2) { this.setState({ seasonBusy: '', seasonErr: 'No solid blocks of colour found in that file. A chart of plain swatches reads best — photographs, gradients and screenshots of text do not.' }); return; }
+      const name = (file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b[a-z]/g, c => c.toUpperCase());
+      this.setState({ sw, rows: this.buildRows(sw), setName: name.slice(0, 40) || 'Seasonal', seasonBusy: '', seasonErr: '' });
+    } catch (err) {
+      this.setState({ seasonBusy: '', seasonErr: 'Could not read that chart — ' + ((err && err.message) || 'unknown problem') });
+    }
+  }
+  toggleSwatch(i) {
+    const sw = (this.state.sw || []).map((s, n) => n === i ? { ...s, on: !s.on } : s);
+    this.setState({ sw, rows: this.buildRows(sw) });
+  }
+  setRow(id, patch) { this.setState({ rows: (this.state.rows || []).map(r => r.id === id ? { ...r, ...patch } : r) }); }
+  dropRow(id) { this.setState({ rows: (this.state.rows || []).filter(r => r.id !== id) }); }
+  addRow = () => {
+    const on = (this.state.sw || []).filter(s => s.on), bg = on[0] ? on[0].hex : '#000000', accent = on[1] ? on[1].hex : '#ffff5f';
+    const text = Component.inkOn(bg), rows = this.state.rows || [];
+    let nm = Component.nameOf(bg) + ' / ' + Component.nameOf(accent), base = nm, n = 2;
+    while (rows.some(r => r.name === nm) || Component.PAIRS[nm]) { nm = base + ' ' + n; n++; }
+    this.setState({ rows: [...rows, { id: 'sp' + Date.now().toString(36), name: nm, bg, text, accent, brand: false }] });
+  };
+  applySeason = () => {
+    const rows = (this.state.rows || []).filter(r => r.bg && r.accent);
+    if (!rows.length) { this.setState({ seasonErr: 'Add at least one pairing first.' }); return; }
+    const pairs = {}, cycle = [], used = {};
+    rows.forEach(r => {
+      let nm = (r.name || '').trim() || (Component.nameOf(r.bg) + ' / ' + Component.nameOf(r.accent)), base = nm, n = 2;
+      while (used[nm] || Component.PAIRS[nm]) { nm = base + ' ' + n; n++; }
+      used[nm] = 1; pairs[nm] = [r.bg, r.text === '#000' ? '#000' : '#fff', r.accent]; cycle.push(nm);
+    });
+    const name = (this.state.setName || '').trim().slice(0, 40) || 'Seasonal', set = { name, pairs, cycle, at: Date.now() };
+    const st = this.readSeasonStore();
+    st.sets = [set, ...st.sets.filter(s => s.name !== name)].slice(0, 8); st.active = name;
+    this.writeSeasonStore(st);
+    this.setState({ season: set, seasonOpen: false, seasonErr: '', seasonBusy: '', overrides: {}, trad: false, saved: st.sets.map(s => s.name) });
+  };
+  useSaved(name) {
+    const st = this.readSeasonStore(), set = st.sets.find(s => s.name === name);
+    if (!set) return;
+    this.setState({ sw: [], rows: Object.keys(set.pairs).map((k, i) => ({ id: 'sv' + i, name: k, bg: set.pairs[k][0], text: set.pairs[k][1], accent: set.pairs[k][2], brand: false })), setName: set.name, seasonErr: '', seasonBusy: '' });
+  }
+  forgetSeason = () => {
+    const name = (this.state.setName || '').trim(), st = this.readSeasonStore();
+    st.sets = st.sets.filter(s => s.name !== name); if (st.active === name) st.active = '';
+    this.writeSeasonStore(st);
+    const cur = this.state.season;
+    this.setState({ saved: st.sets.map(s => s.name), season: cur && cur.name === name ? null : cur, seasonErr: '' });
+  };
+  clearSeason = () => {
+    const st = this.readSeasonStore(); st.active = ''; this.writeSeasonStore(st);
+    this.setState({ season: null, overrides: {}, trad: false });
+  };
+  seasonVals() {
+    const sw = this.state.sw || [], rows = this.state.rows || [], on = sw.filter(s => s.on), season = this.state.season;
+    this.swFns = this.swFns || {}; this.rowFns = this.rowFns || {}; this.savedFns = this.savedFns || {};
+    const opts = (on.length ? on : rows.map(r => ({ hex: r.bg, name: Component.nameOf(r.bg) }))).map(s => ({ hex: s.hex, label: s.name + '  ' + s.hex }));
+    const seen = {}, optList = opts.filter(o => seen[o.hex] ? false : (seen[o.hex] = 1));
+    rows.forEach(r => { [r.bg, r.accent].forEach(h => { if (h && !seen[h]) { seen[h] = 1; optList.push({ hex: h, label: Component.nameOf(h) + '  ' + h }); } }); });
+    const paper = sw.some(s => s.paper), fallback = rows.some(r => r.brand);
+    return {
+      seasonOpen: !!this.state.seasonOpen, openSeason: this.openSeason, closeSeason: this.closeSeason,
+      seasonOn: !!season, seasonName: season ? season.name : '', seasonCount: season ? Object.keys(season.pairs).length + ' pairings' : '',
+      clearSeason: this.clearSeason, pickChart: this.pickChart, chartRef: this.chartRef, onChartFile: this.onChartFile,
+      chartOver: this.chartOver, chartLeave: this.chartLeave, chartDrop: this.chartDrop,
+      chartBg: this.state.chartDrag ? '#5d1fec' : '#fff', chartFg: this.state.chartDrag ? '#fff' : '#000', chartBorder: this.state.chartDrag ? '#ffff5f' : '#000',
+      seasonBusy: this.state.seasonBusy || '', hasBusy: !!this.state.seasonBusy, seasonErr: this.state.seasonErr || '', hasErr: !!this.state.seasonErr,
+      hasSwatches: sw.length > 0, swatchNote: sw.length + ' found, ' + on.length + ' in use' + (paper ? ' — the page background is off by default' : ''),
+      swatches: sw.map((s, i) => {
+        this.swFns[i] = this.swFns[i] || (() => this.toggleSwatch(i));
+        return { hex: s.hex, on: s.on, toggle: this.swFns[i], label: s.name + '  ' + s.hex, title: s.on ? 'Click to leave this colour out' : 'Click to use this colour', chipBg: s.on ? '#000' : '#fff', chipFg: s.on ? '#fff' : '#333', chipOpacity: s.on ? '1' : '0.55' };
+      }),
+      hasRows: rows.length > 0, noRows: !rows.length, addRow: this.addRow, applySeason: this.applySeason, applyOff: !rows.length,
+      setName: this.state.setName || '', onSetName: this.onSetName,
+      fallbackNote: fallback, seasonFoot: rows.length ? rows.length + ' pairings — screens will cycle through them in this order' : 'Upload a chart, or add a pairing by hand.',
+      hasSaved: (this.state.saved || []).length > 0,
+      savedSets: (this.state.saved || []).map(n => { this.savedFns[n] = this.savedFns[n] || (() => this.useSaved(n)); return { name: n, use: this.savedFns[n] }; }),
+      canForget: (this.state.saved || []).indexOf((this.state.setName || '').trim()) !== -1, forgetSeason: this.forgetSeason,
+      seasonRows: rows.map(r => {
+        const f = this.rowFns[r.id] = this.rowFns[r.id] || {
+          onName: e => this.setRow(r.id, { name: e.target.value }),
+          onBg: e => this.setRow(r.id, { bg: e.target.value, text: Component.inkOn(e.target.value) }),
+          onAccent: e => this.setRow(r.id, { accent: e.target.value }),
+          onBgHex: e => { const v = Component.cleanHex(e.target.value); if (v) this.setRow(r.id, { bg: v, text: Component.inkOn(v) }); else this.setState({ rows: (this.state.rows || []).slice() }); },
+          onAccentHex: e => { const v = Component.cleanHex(e.target.value); if (v) this.setRow(r.id, { accent: v }); else this.setState({ rows: (this.state.rows || []).slice() }); },
+          onInk: () => { const cur = (this.state.rows || []).find(x => x.id === r.id); this.setRow(r.id, { text: cur && cur.text === '#000' ? '#fff' : '#000' }); },
+          onDelete: () => this.dropRow(r.id)
+        };
+        const ratio = Component.ratio(r.accent, r.bg), bodyRatio = Component.ratio(r.text, r.bg), akin = Component.gap(r.accent, r.text) < 95;
+        return { id: r.id, name: r.name, bg: r.bg, text: r.text, accent: r.accent, opts: optList, ...f,
+          inkLabel: r.text === '#000' ? 'Black text' : 'White text',
+          warn: bodyRatio < 4.5 || ratio < 2 || akin, warnText: bodyRatio < 4.5 ? 'Body text is hard to read on this background' : (ratio < 2 ? 'Keyword colour barely shows on this background' : (akin ? 'Keyword colour is too close to the body text, so emphasis will not show' : '')),
+          brandNote: r.brand, hexNote: r.bg + ' · ' + r.accent };
+      })
+    };
+  }
+  onSetName = e => this.setState({ setName: e.target.value });
   shuffle = () => {
-    const names = Object.keys(Component.PAIRS), overrides = {}, byPassage = {};
+    const sn = this.state.season, names = sn && sn.cycle && sn.cycle.length ? sn.cycle.slice() : Object.keys(Component.PAIRS), overrides = {}, byPassage = {};
     let prev = null;
     (this.slides || []).filter(s => s.isText).forEach(s => {
       const pi = s.key.split(':')[0];
@@ -1934,7 +2223,7 @@ class Component extends DCLogic {
       uploadBorder: this.state.drag ? '#ffff5f' : 'rgba(255,255,255,0.5)', uploadBg: this.state.drag ? '#5d1fec' : '#000',
       uploadAnim: this.state.uploaded || this.state.drag ? 'none' : 'fcPulse 2s ease-out infinite',
       onText: this.onText, openFile: this.openFile, onFile: this.onFile, fileRef: this.fileRef, gridRef: this.gridRef,
-      exportAll: this.exportAll, dragging: !!this.state.drag
+      exportAll: this.exportAll, dragging: !!this.state.drag, ...this.seasonVals()
     };
   }
 }
