@@ -13,7 +13,7 @@ Note: `index.html` embeds licensed Futures Church brand fonts. Keep this reposit
 
 ## Illustration Screens (Step 4)
 
-Step 4 turns one set of pasted notes into a basic information screen to insert into a sermon, with no AI service or API key. The tool reads the notes (first line is the title, `Label: value` lines and lines starting with a time such as `7pm` become labelled rows) and lays them out in one of five layouts using the Futures fonts and colour pairings. Regenerate cycles to the next layout and colour pairing. The screen can be added before or after any slide, and is exported with the other screens as a PNG or in the PowerPoint file.
+Step 4 turns one set of pasted notes into a basic information screen to insert into a sermon, with no AI service or API key. The tool reads the notes (first line is the title, `Label: value` lines and lines starting with a time such as `7pm` become labelled rows) and lays them out in one of six layouts using the Futures fonts and colour pairings. Regenerate cycles to the next layout and colour pairing. The screen can be added before or after any slide, and is exported with the other screens as a PNG or in the PowerPoint file.
 
 ### Build step by step
 
@@ -27,7 +27,7 @@ Three ways to build:
 
 Hidden rows keep their space rather than being left out, so the type size and every line's position are identical on all the steps. Nothing moves or resizes as the slides advance, which is the whole point: it has to look like one screen being lit, not a new screen each click.
 
-The centred layout is skipped while a screen is being built — it has no row structure to anchor a highlight, and a dimmed centred list reads as a fault rather than a choice. Regenerate cycles the other four. On Orange / Violet, where the accent sits too close to its own background to stand out, the lit row separates by contrast instead and the others dim harder.
+A build of labelled rows starts on the **ladder** layout — the title parked on a colour panel while the rows step on the right, each ruled off and sharing the height evenly. It is the strongest shape for this, because the title never moves and the eye has a fixed row to come back to. The centred layout is skipped while a screen is being built: it has no row structure to anchor a highlight, and a dimmed centred list reads as a fault rather than a choice. Regenerate cycles the other five. On Orange / Violet, where the accent sits too close to its own background to stand out, the lit row separates by contrast instead and the others dim harder.
 
 A screen with no build set behaves exactly as it always did, down to the markup.
 

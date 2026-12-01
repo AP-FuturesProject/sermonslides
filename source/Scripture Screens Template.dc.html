@@ -993,13 +993,26 @@ class Component extends DCLogic {
         '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;"><div style="margin:auto 0;">' + rowStack(lc, 64) + '</div></div></div>',
       () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(40) + ';') + '<div>' + rows.map((r, i) => '<div style="display:grid;grid-template-columns:30% 1fr;gap:' + px(40) + ';padding:' + px(22) + ' 0;border-top:2px solid ' + rgba(text, 0.35) + ';' + rowCss(i) + '"><div style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</div><div style="font-size:' + fs(64) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px')),
       () => root('<div style="margin:auto 0;text-align:center;">' + h1(tsz, titleColor) + '<div style="width:' + px(140) + ';height:' + px(8) + ';background:' + lc + ';margin:' + px(44) + ' auto;"></div>' + rows.map((r, i) => '<div style="font-size:' + fs(60) + ';line-height:1.2;margin-bottom:' + px(14) + ';' + rowCss(i) + '">' + (r.label ? '<span style="font-family:var(--font-grotesque);font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</span> ' : '') + esc(r.text) + '</div>').join('') + '</div>' + logo(white, 'calc(50% - ' + px(31) + ')', pad + 'px')),
+      // The ladder: the title parked on a colour panel while the rows step on
+      // the right, each ruled off and sharing the height evenly. The strongest
+      // shape for a build, because the title never moves and the eye has a
+      // fixed row to come back to.
+      () => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:grid;grid-template-columns:34% 66%;">' +
+        '<div style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.62), ink(accent)) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
+        '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;">' + rows.map((r, i) => '<div style="flex:1 1 0;display:grid;grid-template-columns:24% 1fr;align-items:center;gap:' + px(24) + ';' + (i ? 'border-top:1px solid ' + rgba(text, 0.18) + ';' : '') + rowCss(i) + '"><div style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</div><div style="font-size:' + fs(72) + ';line-height:1.08;">' + esc(r.text) + '</div></div>').join('') + '</div></div>',
       () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(36) + ';') + '<div>' + rows.map((r, i) => '<div style="background:' + accent + ';color:' + ink(accent) + ';padding:' + px(22) + ' ' + px(36) + ';margin-bottom:' + px(14) + ';' + blockCss(i) + '">' + (r.label ? lab(r.label, labB(i, ink(accent))) : '') + '<div style="font-size:' + fs(60) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px'))
     ];
-    const lblRows = rows.filter(r => r.label).length, base = !rows.length ? 3 : (rows.length >= 3 && lblRows >= 2) ? 2 : rows.length >= 3 ? 4 : 0;
+    const lblRows = rows.filter(r => r.label).length, base = !rows.length ? 3 : (rows.length >= 3 && lblRows >= 2) ? 2 : rows.length >= 3 ? 5 : 0;
     // The centred layout (index 3) has no row structure to anchor a highlight —
     // a dimmed centred list reads as a rendering fault, so a sequence cycles
     // past it. With no sequence the ring is every layout in the old order.
-    const ring = seq ? [0, 1, 2, 4] : [0, 1, 2, 3, 4], bi = ring.indexOf(base);
+    // Indices shifted by the ladder going in at 4: the accent blocks are now 5.
+    // Regenerate has six stops instead of five, so a given notes-and-attempt
+    // pair can land on a different layout than it did before the ladder existed.
+    const ring = seq ? [0, 1, 2, 4, 5] : [0, 1, 2, 3, 4, 5];
+    // A build of labelled rows starts on the ladder, which is what it is for.
+    // Only a sequenced screen is steered this way; nothing else moves.
+    const bi = ring.indexOf(seq && lblRows >= 2 && rows.length >= 3 ? 4 : base);
     return L[ring[((bi < 0 ? 0 : bi) + attempt) % ring.length]]();
   }
   syncAx() {
