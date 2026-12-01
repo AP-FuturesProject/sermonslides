@@ -5,11 +5,64 @@ Self-serve web tool: upload a sermon doc (.docx, .pdf, .odt, .rtf, .html, .txt/.
 - `index.html` – the working single-file app (fonts and assets inlined). Open it in a browser or host it as a static site.
 - `source/Scripture Screens Template.dc.html` – readable source (parsing, splitting, sizing, export logic in the `Component` class at the bottom).
 - `docs/DESIGN_HANDOFF.md` – full design spec and behaviour notes.
-- `assets/` – ray mark PNGs.
+- `assets/` – ray mark PNGs and `illustration-example.jpg` (the Step 4 "See example" screen, a flattened JPG so its text cannot be selected).
+- `tools/render-illustration-example.mjs` – regenerates that JPG (and the copy bundled in `index.html`) when the example screen, fonts or colours change: `node tools/render-illustration-example.mjs`, with Playwright available.
 
 Libraries (html-to-image, JSZip, pdf.js) load from a CDN at runtime.
 
+## Editing on the slide
+
+The words on a scripture screen are editable in place: click them and type. Enter or clicking away commits, Escape reverts. Select a word or a few and press **Ctrl/Cmd + B** to highlight them, or press it with just a caret in a word to highlight that word; pressing again removes the highlight, and the same words stay selected so it toggles. The reference, the colours and the illustration screens are not editable this way — those still go through Step 3 and Step 4.
+
+**The verse's words are painted by `paintVerse`, not rendered as template children**, the way the Illustration Screens are. This is the whole reason the editor works. `contenteditable` rebuilds those nodes as someone types, and anything the renderer owns it also diffs — so if the renderer owns them, its next diff starts from nodes the browser has already replaced. In practice that meant the slide silently drifting away from the document (type `Extra text`, edit again, and the slide reads `text text` while the document reads `Extra text More`), or `removeChild` throwing and unmounting the whole page. Restoring the markup afterwards does not fix it, and nor does restoring the original node objects — both were tried. Owning the children here means an edit and a re-render cannot disagree. `vkey` is the identity of the painted words, so a repaint happens exactly when they change and never under the caret.
+
+Inside both editable areas the browser's own bold, italic and underline are taken over. Left alone they inject `<b>`, `<i>` and `<u>` into the slide, which shows immediately and then disappears when the words are read back out on commit — formatting that appears to work and silently does not. On the verse, Ctrl/Cmd + B does the real highlight; everything else is blocked. On the reference all three are blocked, because a reference has a single style in the design and there is nothing for bold to mean there.
+
+The reference line is editable the same way, and painted by `paintRefEl` for the same reason. Its edit is written back over the reference's own characters in the source: `passages` now records `rb`/`rl`, the absolute span the reference occupies, because a reference can sit on a different line from the words it belongs to and because the displayed form is normalised rather than verbatim. The span carries whatever separated the reference from the verse, so that whitespace is put back around the new text. **An edit that no longer reads as a reference is refused and reverted** — otherwise the passage would quietly stop being a passage and take its screen with it.
+
+`spliceVerse` writes back. A passage's words sit at `[base + vs, base + ve)` in the source; rebuilding every chunk of the passage with this slide's pieces substituted regenerates them, markers and all — the same splice `deleteSlide` performs, substituting instead of removing. A slide edited to empty is refused, because emptying a slide is a delete and that has its own button and its own undo.
+
+Nothing commits until blur, so no state changes and nothing re-renders while someone is typing, and `checkFit` bails out mid-edit for the same reason. Because the usual fit is held off, `fitLive` shrinks the words in the DOM alone — no state, no re-render — mirroring `checkFit`'s limits in rendered pixels, and grows them back as words are deleted; otherwise typing a paragraph would run it off the bottom of the screen. Highlighted words carry `data-kw="1"` so the edit can be read back out of the DOM, and `dragDown` ignores `[contenteditable="true"]` so pressing on the words places a caret instead of picking the card up.
+
+## Checking your words (Step 3)
+
+### Not added
+
+Under the box, a **Not added** list shows every line of the document that did not become a screen — the pastor's points, headings, illustration cues and prose. Clicking a line finds and selects it in the box above; **Make a screen** turns it into one.
+
+`leftOut` derives the list rather than tracking it: every passage records the line indexes it came from, so whatever is left over is the remainder. **Make a screen** writes `*SCREEN ` onto the front of the line, which is already how a non-scripture line becomes a screen, so the slide appears in document order — where the point sits in the notes, not at the end. The `*SCREEN` marker fades in the box the same way `**` does.
+
+To take a screen back out, delete the `*SCREEN ` marker in the box; deleting the slide with its × removes the line from the document altogether.
+
+The importers write `**` around any words the uploaded document had in bold, so a volunteer opens Step 3 and finds markup they never typed. The box now shows formatting instead of markup: highlighted words appear in violet and the `**` fade back to near-invisible grey.
+
+It works by letting the existing highlight overlay carry the visible text and making the textarea's own text transparent. The textarea keeps the caret, selection, spellcheck and native undo underneath, so **every character has to occupy exactly the width it does in the textarea**. That is why the markers are faded rather than hidden or shrunk, and why the violet words get their weight from `-webkit-text-stroke` rather than a bolder face — either would change advance widths and the two layers would drift apart. If you touch `hlHtml`, keep that rule.
+
+A **Highlight words** button (and Ctrl/Cmd+B) wraps or unwraps the selection, or the word under the caret if there is no selection, so nobody has to type or count asterisks.
+
+## Download file names
+
+If a message title has been entered, the downloaded file is named after it: `Don't Hold Back` gives `DontHoldBack-sermonslides.zip` / `.pptx`. The title is run together in title case, punctuation dropped, long titles trimmed at a word boundary. A title typed in caps is normalised (`DON'T HOLD BACK` also gives `DontHoldBack`), but an acronym inside an otherwise mixed-case title is kept (`NYE Service` gives `NYEService`). Any title text is used, whether or not the toggle puts it on the screens. With no title the name stays `scripture-screens`. The numbered names inside the zip are unchanged — they carry each screen's reference.
+
+## PowerPoint export (editable, for ProPresenter)
+
+**Download screens → PowerPoint** builds real PowerPoint objects, not pictures: each scripture screen is a solid-colour slide with a live text box (body in Rhymes Display, bold keywords in Gal Gothic uppercase at the accent colour), the ray mark as a placed image, and separate text boxes for the reference and the message title. Geometry is measured off the live preview node, so position, size, line spacing and letter-spacing match the PNG. ProPresenter imports the .pptx and the operator can fix a typo in place during a service.
+
+Illustration screens (Step 4) are editable too. Rather than duplicating their five layouts, `renderExtra` tags each text leaf `data-pt`, each filled panel `data-ps` and each ruled row `data-pb`, and the exporter measures those tagged elements against the live screen and reads their computed style — so font, size, colour, letter-spacing, uppercasing and alignment come from the same CSS that draws the preview, and a layout change needs no change to the exporter. Panels and rules become filled rectangles; the ray mark is placed as an image. Uploaded image slides stay as images.
+
+One limit worth knowing: PowerPoint has no document flow, so every element lands in its own absolutely-positioned box. Each text box is given the vertical room down to whatever sits beneath it and is set to shrink text on overflow, so a line that wraps differently in PowerPoint shrinks inside its own box instead of running over the next row. If the operator types a much longer value into a row, that row's text gets smaller rather than pushing the rest of the screen down.
+
+Two things to check on the ProPresenter machine before relying on this:
+
+1. **Fonts.** PowerPoint and ProPresenter reference fonts by name; they are not embedded. Rhymes Display and Gal Gothic must be installed there or the text falls back to a system sans. Both are variable fonts, so the installed desktop family may be named differently (e.g. `Rhymes Display Light`) — if so, change `Component.PPTX_FONTS` in the source, which is the single place the names are set.
+2. **Import behaviour.** Confirm that ProPresenter's PowerPoint import gives editable text rather than flattening to images on that build and platform. If it flattens, the text boxes are still correct in PowerPoint itself.
+
+
 Note: `index.html` embeds licensed Futures Church brand fonts. Keep this repository private.
+
+## Restyling a `*SCREEN` slide
+
+A line marked `*SCREEN` becomes a screen with no reference. Those slides carry a **Restyle** button: pressing it lays the screen out with the same engine Step 4 uses for Illustration Screens, and pressing it again moves to the next style. There are three styles for a single statement, each with its own colour pairing; after the last one the slide goes back to plain. Choosing a colour pairing by hand on that slide keeps it through a restyle.
 
 ## Illustration Screens (Step 4)
 
