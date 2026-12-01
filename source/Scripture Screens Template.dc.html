@@ -241,7 +241,8 @@ class Component extends DCLogic {
     'Ink / Sky Blue': ['#000', '#fff', '#62b4ff']
   };
   static CYCLE = ['Violet / Lemon', 'Orange / Violet', 'Ink / Lemon', 'Sky Blue / Violet', 'Ginger / Lemon', 'Lemon / Violet', 'Ink / Pink', 'Judge Gray / Lemon', 'Pink / Lemon', 'Ink / Orange', 'Brown / Lemon', 'Ink / Sky Blue'];
-  static BOOKS = new Set('lorem ipsum dolor amet genesis exodus leviticus numbers deuteronomy joshua judges ruth samuel kings chronicles ezra nehemiah esther job psalm psalms proverbs ecclesiastes song isaiah jeremiah lamentations ezekiel daniel hosea joel amos obadiah jonah micah nahum habakkuk zephaniah haggai zechariah malachi matthew mark luke john acts romans corinthians galatians ephesians philippians colossians thessalonians timothy titus philemon hebrews james peter jude revelation gen ex exod lev num deut josh judg sam kgs chron neh esth ps psa prov eccl isa jer lam ezek dan hos obad mic nah hab zeph hag zech mal matt mk lk jn rom cor gal eph phil col thess tim tit philem heb jas pet rev'.split(' '));
+  static BOOKS = new Set('lorem ipsum dolor amet genesis gen gn ge exodus exod exo ex leviticus lev lv le numbers num nu nm deuteronomy deut dt de joshua josh jos jsh judges judg jdg jg ruth rth ru samuel sam sa sm kings kgs ki kg chronicles chron chr ch ezra ezr nehemiah neh ne esther esth est job jb psalm psalms ps psa pss psm pslm proverbs prov prv pro pr ecclesiastes eccl eccles ecc ec qoheleth qoh song songs sos sg canticles cant isaiah isa is jeremiah jer jr lamentations lam la ezekiel ezek ezk eze daniel dan dn da hosea hos ho joel jl amos am obadiah obad oba ob jonah jon jnh micah mic mi nahum nah na habakkuk hab hb zephaniah zeph zep haggai hag hg zechariah zech zec malachi mal ml matthew matt mat mt mark mk mrk mr luke lk luk lu john jn jhn joh acts act ac romans rom ro rm corinthians cor co galatians gal ga ephesians eph ep philippians phil php phi colossians col cl thessalonians thess thes th timothy tim tm titus tit tt philemon philem phlm phm hebrews heb james jas jam peter pet pt pe jude jud revelation revelations rev re apocalypse apoc'.split(' '));
+  static NOT_BOOKS = new Set('a an and as at about around before but by for from in into of on or the this that to until till with when while you your we our it its is was were be been see read page pages point points step steps part parts section sections week weeks day days session sessions chapter chapters level levels room rooms service services doors time times note notes slide slides question questions prayer illustration example examples intro outro cost price age ages year years team teams group groups option options round item items scene track title heading figure fig table line lines number vol volume ref reference verse verses'.split(' '));
   static PLACEHOLDER = [
     '**Lorem 1:1** Lorem ipsum **dolor sit** amet, consectetur adipiscing elit, sed do eiusmod tempor.',
     '**Ipsum 3:16** Ut enim ad minim veniam, **quis nostrud** exercitation ullamco laboris nisi ut aliquip.',
@@ -497,7 +498,7 @@ class Component extends DCLogic {
       if (!text.trim()) throw new Error('no text found in that file.');
       text = text.split(/\n+/).map(l => l.trim()).filter(Boolean).join('\n\n');
       const first = text.split(/\n+/).map(l => this.clean(l).replace(/\*\*/g, '').trim()).find(Boolean) || '';
-      const title = first && !this.validRef(first.match(this.refRegex(false))) && !this.validRef(first.match(this.chapRegex(false))) && !this.verseRegex().test(first) && !/^\[\[Image/i.test(first) && first.length <= 60 ? first : this.state.title;
+      const title = first && !this.refMatchOk(first.match(this.refRegex(false)), first) && !this.validRef(first.match(this.chapRegex(false))) && !this.verseRegex().test(first) && !/^\[\[Image/i.test(first) && first.length <= 60 ? first : this.state.title;
       (this.state.images || []).forEach(u => URL.revokeObjectURL(u));
       this.setState({ text, title, images: fin.urls, overrides: {}, emph: {}, cond: {}, gen: {}, extras: [], order: null, error: '', uploaded: true });
     } catch (err) { this.setState({ error: /›|Re-save|supported|too big|plain text/.test(err.message) ? err.message : 'Could not read that file: ' + err.message }); }
@@ -658,7 +659,15 @@ class Component extends DCLogic {
     const VER = '(?:[\\s,]*\\(?(NASB1995|NASB2020|NKJV|NIRV|NIVUK|NRSVUE|NRSV|NASB|NABRE|HCSB|AMPC|WEBBE|DARBY|EASY|NET|NIV|NLT|ESV|KJV|MSG|TPT|CSB|AMP|BSB|NCV|GNT|GNB|CEV|ERV|WEB|YLT|NJB|TLB|LSB|LEB|ISV|GWT|CEB|MEV|NOG|ICB|RSV|ASV|ESVUK|NIVUK|PHILLIPS|VOICE|GW|JB|NIB)\\)?(?![A-Za-z0-9]))?';
     return atEnd ? new RegExp('[\\s(—–-]*\\(?\\s*' + BOOK + '\\.?\\s*' + NUMS + VER + '\\s*\\)?\\s*$') : new RegExp('^\\s*' + BOOK + '\\.?\\s*' + NUMS + VER);
   }
-  validRef(m) { return m && Component.BOOKS.has(m[1].replace(/^[1-3]\s?/, '').split(/\s+/)[0].toLowerCase()); }
+  bookTok(m) { return m && m[1] ? m[1].replace(/^[1-3]\s?/, '').split(/\s+/)[0].replace(/[.'’]+$/, '') : ''; }
+  validRef(m) { const t = this.bookTok(m); return !!t && Component.BOOKS.has(t.toLowerCase()) && (t.length > 2 || /^[A-Z]/.test(t)); }
+  looseRef(m) {
+    const t = this.bookTok(m);
+    if (t.length < 3 || !/^[A-Z][A-Za-z]*$/.test(t) || Component.NOT_BOOKS.has(t.toLowerCase())) return false;
+    const n = (m[2] || '').match(/^(\d+):(\d+)/);
+    return !!n && +n[1] >= 1 && +n[1] <= 150 && +n[2] >= 1 && +n[2] <= 176;
+  }
+  refMatchOk(m, plain) { return this.validRef(m) || (this.looseRef(m) && !/^\s*[ap]\.?\s?m\.?\b/i.test(String(plain || '').slice(m.index + m[0].length))); }
   fmtRef(m) { return m[1].replace(/\s+/g, ' ') + ' ' + m[2].replace(/\s*[-–—]\s*/g, '–').replace(/\s*,\s*/g, ', '); }
   span(ch) { return ch.length ? { vs: ch[0].o, ve: ch[ch.length - 1].o + ch[ch.length - 1].c.length } : { vs: 0, ve: 0 }; }
   buildPieces(ps) {
@@ -754,7 +763,7 @@ class Component extends DCLogic {
   refOk(t) {
     const s = this.clean(t).trim(); if (!s) return false;
     let m = s.match(this.refRegex(false));
-    if (this.validRef(m) && m.index === 0) return true;
+    if (this.refMatchOk(m, s) && m.index === 0) return true;
     m = s.match(this.chapRegex(false));
     if (this.validRef(m) && m.index === 0) return true;
     return this.verseRegex().test(s);
@@ -1380,8 +1389,8 @@ class Component extends DCLogic {
       }
       let m = plain.match(this.refRegex(false)), ref = null;
       const bc = (mm, n) => mm[1].replace(/\s+/g, ' ') + ' ' + n;
-      if (this.validRef(m)) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m[0].length, end: false }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
-      else if (this.validRef(m = plain.match(this.refRegex(true)))) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m.index, end: true }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
+      if (this.refMatchOk(m, plain)) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m[0].length, end: false }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
+      else if (this.refMatchOk(m = plain.match(this.refRegex(true)), plain)) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m.index, end: true }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
       else if (this.validRef(m = plain.match(this.chapRegex(false)))) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m[0].length, end: false }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
       else if (this.validRef(m = plain.match(this.chapRegex(true)))) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m.index, end: true }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
       else if ((m = plain.match(this.verseRegex()))) { const rng = m[2] ? m[1] + '–' + m[2] : m[1]; ref = { ref: ctx ? ctx.bc + ':' + rng : (m[2] ? 'Verses ' : 'Verse ') + rng, trans: ctx ? ctx.trans : '', cut: m[0].length, end: false }; }
@@ -1704,7 +1713,7 @@ class Component extends DCLogic {
             if (!sl) { sl = pptx.addSlide(); sl.addImage({ data: await toData(await shot(this.nodes[s.key])), x: 0, y: 0, w: IN(D.W), h: IN(D.H) }); }
           }
           const node = this.nodes[s.key];
-          sl.addNotes((s.isExtra && node ? String(node.textContent || '').replace(/\s+/g, ' ') : (s.ref ? s.ref + ': ' : '') + (s.tokens || []).map(t => t.text).join('')).trim() || s.name || '');
+          sl.addNotes((s.isExtra && node ? String(node.textContent || '').replace(/\s+/g, ' ') : (s.ref ? s.ref + (s.trans ? ' ' + s.trans : '') + ': ' : '') + (s.tokens || []).map(t => t.text).join('')).trim() || s.name || '');
         }
         this.setState({ exporting: i + 1 });
       }
