@@ -88,6 +88,8 @@ A build of labelled rows starts on the **ladder** layout — the title parked on
 
 In the PowerPoint file the steps stay editable like any other illustration screen, each one carrying only the rows that are showing.
 
+The steps of a build move as a block. Dragging any one of them carries the whole set, in order; dropping something onto a build lands it before the first step or after the last, never between two of them; and dragging a step onto its own block does nothing, because there is nowhere inside a block to drop. A screen with no build is a block of one and moves exactly as it always did.
+
 A screen with no build set behaves exactly as it always did, down to the markup.
 
 ### Tidy notes
