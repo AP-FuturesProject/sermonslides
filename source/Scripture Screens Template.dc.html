@@ -31,7 +31,7 @@
       <span style="font-size:14px; color:#555;">{{ summary }}</span>
       <x-import component-from-global-scope="FuturesChurchDesignSystem_511f8a.Button" variant="secondary" onClick="{{ shuffle }}" hint-size="160px,44px">Shuffle colours</x-import>
       <x-import component-from-global-scope="FuturesChurchDesignSystem_511f8a.Button" variant="secondary" onClick="{{ traditional }}" hint-size="190px,44px">Traditional colours</x-import>
-      <x-import component-from-global-scope="FuturesChurchDesignSystem_511f8a.Button" variant="secondary" onClick="{{ openSeason }}" hint-size="180px,44px">Seasonal colours</x-import>
+      <button onClick="{{ openSeason }}" onDragOver="{{ chartOver }}" onDragLeave="{{ chartLeave }}" onDrop="{{ chartDrop }}" title="Drop in your preach screen and it picks the colours" style="display:inline-flex; align-items:center; gap:10px; padding:8px 18px; border:2px dashed {{ chartBorder }}; border-radius:12px; background:{{ chartBg }}; color:{{ chartFg }}; font-family:var(--font-sans); font-size:14px; line-height:1.2; cursor:pointer; transition:background 150ms ease-out;" style-hover="background:#ffff5f;"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;"><path d="M8 11V3M4.5 6.5L8 3l3.5 3.5M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="display:flex; flex-direction:column; align-items:flex-start; text-align:left;"><span>Match my preach</span><span style="font-size:12px; opacity:0.75;">drop your preach screen in</span></span></button>
       <sc-if value="{{ seasonOn }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex; align-items:center; gap:8px; padding:6px 6px 6px 14px; border:1px solid #000; border-radius:999px; background:#5d1fec; color:#fff; font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.16em; text-transform:uppercase; white-space:nowrap;">{{ seasonName }}<button onClick="{{ clearSeason }}" aria-label="Back to brand colours" title="Back to brand colours" style="flex:none; width:22px; height:22px; padding:0; border:none; border-radius:999px; background:rgba(255,255,255,0.25); color:#fff; font-family:var(--font-sans); font-size:14px; line-height:1; cursor:pointer;">×</button></span></sc-if>
       <sc-if value="{{ hasOrder }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="FuturesChurchDesignSystem_511f8a.Button" variant="secondary" onClick="{{ resetOrder }}" hint-size="140px,44px">Reset order</x-import></sc-if>
       <button onClick="{{ toggleMenu }}" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" disabled="{{ exportDisabled }}" style="position:fixed; right:max(32px, calc((100vw - 1400px) / 2)); bottom:40px; z-index:40; animation:{{ exportAnim }}; outline:2px solid #fff; filter:drop-shadow(0 0 14px rgba(142,99,255,0.85)) drop-shadow(0 0 4px rgba(255,255,255,0.6)); box-shadow:0 3px 0 #000, 0 10px 28px rgba(0,0,0,0.28); display:flex; align-items:stretch; padding:0; border:1px solid #000; border-radius:999px; overflow:hidden; background:#000; cursor:pointer; opacity:{{ exportOpacity }}; transition:opacity 150ms ease-out, transform 150ms ease-out;" style-hover="opacity:0.88;" style-active="transform:scale(0.97);">
@@ -59,7 +59,7 @@
     <div style="padding:14px max(40px, calc((100vw - 1400px) / 2)); background:#ffff5f; font-size:15px;">{{ error }}</div>
   </sc-if>
   <main style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:40px; padding:32px max(40px, calc((100vw - 1400px) / 2)) 64px;">
-    <aside style="flex:1 1 300px; max-width:440px; box-sizing:border-box; display:flex; flex-direction:column; gap:20px; padding:28px; background:#fff; border:1px solid #000; border-radius:14px; box-shadow:0 2px 0 #000;">
+    <aside style="flex:1 1 300px; min-width:0; max-width:440px; box-sizing:border-box; display:flex; flex-direction:column; gap:20px; padding:28px; background:#fff; border:1px solid #000; border-radius:14px; box-shadow:0 2px 0 #000;">
       <div style="display:flex; flex-direction:column; gap:10px;"><img data-ray="white" src="assets/ray-mark-ffffff.png" alt="" style="display:none;"><img data-ray="black" src="assets/ray-mark-000000.png" alt="" style="display:none;"><button onClick="{{ toggleStep1 }}" aria-expanded="{{ open1 }}" style="margin-top:0; align-self:stretch; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:0; border:none; background:none; cursor:pointer; text-align:left;" style-hover="opacity:0.9;"><span style="align-self:flex-start; display:inline-flex; align-items:center; padding:8px 20px; border:1px solid #000; border-radius:999px; background:#5d1fec; color:#fff; font-family:var(--font-grotesque); font-size:18px; letter-spacing:0.2em; text-transform:uppercase; box-shadow:0 2px 0 #000; white-space:nowrap; flex:none;">Step 1</span><span style="flex:none; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:1px solid #000; border-radius:50%; background:#fff; transform:{{ chev1 }}; transition:transform 160ms ease-out;"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><sc-if value="{{ closed1 }}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 100%; font-family:var(--font-display); font-weight:300; font-size:22px; line-height:1.1; color:#000;">Screen size</span></sc-if></button><sc-if value="{{ open1 }}" hint-placeholder-val="{{ false }}">
         <label style="font-family:var(--font-display); font-weight:300; font-size:28px; line-height:1.1;">Select your screen size</label>
         <select value="{{ sizeVal }}" onChange="{{ onSize }}" style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #000; border-radius:12px; background:#fff; color:#000; font-family:var(--font-sans); font-size:15px; cursor:pointer;"><sc-for list="{{ sizeChoices }}" as="sc"><option value="{{ sc.id }}">{{ sc.text }}</option></sc-for></select>
@@ -77,8 +77,9 @@
         <button onClick="{{ openExample }}" style="align-self:flex-start; margin-top:4px; padding:6px 14px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:12px; cursor:pointer; transition:opacity 150ms ease-out, transform 150ms ease-out;" style-hover="opacity:0.88;" style-active="transform:scale(0.97);">See example</button>
         </sc-if><button onClick="{{ toggleStep3 }}" aria-expanded="{{ open3 }}" style="margin-top:20px; align-self:stretch; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:0; border:none; background:none; cursor:pointer; text-align:left;" style-hover="opacity:0.9;"><span style="align-self:flex-start; display:inline-flex; align-items:center; padding:8px 20px; border:1px solid #000; border-radius:999px; background:#5d1fec; color:#fff; font-family:var(--font-grotesque); font-size:18px; letter-spacing:0.2em; text-transform:uppercase; box-shadow:0 2px 0 #000; white-space:nowrap; flex:none;">Step 3</span><span style="flex:none; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:1px solid #000; border-radius:50%; background:#fff; transform:{{ chev3 }}; transition:transform 160ms ease-out;"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><sc-if value="{{ closed3 }}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 100%; font-family:var(--font-display); font-weight:300; font-size:22px; line-height:1.1; color:#000;">Check your words</span></sc-if></button><sc-if value="{{ open3 }}" hint-placeholder-val="{{ false }}">
         <label style="font-family:var(--font-display); font-weight:300; font-size:40px; line-height:1.05;">Check your words</label>
+        <sc-if value="{{ hasNotAdded }}" hint-placeholder-val="{{ false }}"><div style="min-width:0; padding-bottom:18px; border-bottom:1px solid #000;"><div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;"><span style="font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.2em; text-transform:uppercase; color:#5d1fec;">Not added</span><span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#555;">{{ notAddedCount }}</span></div><div style="margin-top:6px; font-size:13px; line-height:1.45; color:#555;">Your points, headings and notes. Click one to find it in the box below, or + to make it a screen.</div><div style="min-width:0; margin-top:10px; max-height:260px; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:6px;"><sc-for list="{{ notAdded }}" as="n"><div style="min-width:0; display:flex; align-items:center; gap:8px; padding:6px 8px 6px 10px; border:1px solid rgba(0,0,0,0.18); border-radius:999px; background:#fff;"><button onClick="{{ n.onFind }}" title="Find this line above" style="flex:1 1 auto; min-width:0; text-align:left; border:none; background:none; padding:0; cursor:pointer; font-family:var(--font-sans); font-size:13px; line-height:1.35; color:#000; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" style-hover="color:#5d1fec;">{{ n.text }}</button><button onClick="{{ n.onAdd }}" aria-label="Make this line a screen" title="Make this line a screen" style="flex:none; display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; padding:0; border:1px solid #000; border-radius:50%; background:#fff; color:#000; font-family:var(--font-sans); font-size:15px; line-height:1; cursor:pointer;" style-hover="background:#ffff5f;"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></button></div></sc-for></div></div></sc-if>
         <span style="font-size:14px; line-height:1.5; color:#333;">Your document’s text appears here. Fix any typos and the screens update as you type. Words in violet come out big and highlighted on the screen.</span>
-        <div style="position:relative; width:100%; background:#f2f0ea; border-radius:12px;"><div ref="{{ hlRef }}" aria-hidden="true" style="position:absolute; left:0; top:0; box-sizing:border-box; overflow:hidden; white-space:pre-wrap; overflow-wrap:break-word; color:#000; pointer-events:none; border-radius:12px; z-index:1;"></div><textarea ref="{{ taRef }}" value="{{ text }}" onChange="{{ onText }}" spellcheck="true" lang="en-AU" autocorrect="on" style="width:100%; box-sizing:border-box; min-height:420px; resize:vertical; padding:16px; border:1px solid {{ dropBorder }}; border-radius:12px; font-family:var(--font-sans); font-size:15px; line-height:1.5; color:transparent; caret-color:#000; background:transparent; outline:none; display:block; position:relative;"></textarea></div><div style="display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-top:10px;"><button onClick="{{ toggleBold }}" style="flex:none; padding:8px 16px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="background:#f2f0ea;">Highlight words</button><span style="flex:1 1 180px; font-size:13px; line-height:1.4; color:#555;">Click a word, or select a few, then press Highlight to make them stand out on the screen. Press it again to undo.</span></div><sc-if value="{{ hasNotAdded }}" hint-placeholder-val="{{ false }}"><div style="margin-top:24px; padding-top:20px; border-top:1px solid #000;"><div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;"><span style="font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.2em; text-transform:uppercase; color:#5d1fec;">Not added</span><span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#555;">{{ notAddedCount }}</span></div><div style="margin-top:6px; font-size:13px; line-height:1.45; color:#555;">Lines from your document that didn’t become screens — your points, headings and notes. Click one to find it above, or make it a screen and it drops into place in the order it appears.</div><div style="margin-top:12px; max-height:300px; overflow:auto; display:flex; flex-direction:column; gap:8px;"><sc-for list="{{ notAdded }}" as="n"><div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid rgba(0,0,0,0.18); border-radius:10px; background:#fff;"><button onClick="{{ n.onFind }}" title="Find this line above" style="flex:1 1 auto; min-width:0; text-align:left; border:none; background:none; padding:0; cursor:pointer; font-family:var(--font-sans); font-size:13px; line-height:1.35; color:#000; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" style-hover="color:#5d1fec;">{{ n.text }}</button><button onClick="{{ n.onAdd }}" style="flex:none; padding:6px 12px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-grotesque); font-size:11px; letter-spacing:0.14em; text-transform:uppercase; cursor:pointer; white-space:nowrap;" style-hover="background:#ffff5f;">Make a screen</button></div></sc-for></div></div></sc-if>
+        <div style="position:relative; width:100%; background:#f2f0ea; border-radius:12px;"><div ref="{{ hlRef }}" aria-hidden="true" style="position:absolute; left:0; top:0; box-sizing:border-box; overflow:hidden; white-space:pre-wrap; overflow-wrap:break-word; color:#000; pointer-events:none; border-radius:12px; z-index:1;"></div><textarea ref="{{ taRef }}" value="{{ text }}" onChange="{{ onText }}" spellcheck="true" lang="en-AU" autocorrect="on" style="width:100%; box-sizing:border-box; min-height:420px; resize:vertical; padding:16px; border:1px solid {{ dropBorder }}; border-radius:12px; font-family:var(--font-sans); font-size:15px; line-height:1.5; color:transparent; caret-color:#000; background:transparent; outline:none; display:block; position:relative;"></textarea></div><div style="display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-top:10px;"><button onClick="{{ toggleBold }}" style="flex:none; padding:8px 16px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="background:#f2f0ea;">Highlight words</button><span style="flex:1 1 180px; font-size:13px; line-height:1.4; color:#555;">Click a word, or select a few, then press Highlight to make them stand out on the screen. Press it again to undo.</span></div>
         </sc-if><button onClick="{{ toggleStep4 }}" aria-expanded="{{ open4 }}" style="margin-top:20px; align-self:stretch; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:0; border:none; background:none; cursor:pointer; text-align:left;" style-hover="opacity:0.9;"><span style="align-self:flex-start; display:inline-flex; align-items:center; padding:8px 20px; border:1px solid #000; border-radius:999px; background:#5d1fec; color:#fff; font-family:var(--font-grotesque); font-size:18px; letter-spacing:0.2em; text-transform:uppercase; box-shadow:0 2px 0 #000; white-space:nowrap; flex:none;">Step 4</span><span style="flex:none; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:1px solid #000; border-radius:50%; background:#fff; transform:{{ chev4 }}; transition:transform 160ms ease-out;"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><sc-if value="{{ closed4 }}" hint-placeholder-val="{{ false }}"><span style="flex:1 1 100%; font-family:var(--font-display); font-weight:300; font-size:22px; line-height:1.1; color:#000;">Illustration Screens</span></sc-if></button><sc-if value="{{ open4 }}" hint-placeholder-val="{{ false }}">
         <label style="font-family:var(--font-display); font-weight:300; font-size:40px; line-height:1.05;">Illustration Screens</label>
         <span style="font-size:14px; line-height:1.5; color:#333;">Use this tool if you would like to make a basic information screen to insert into your sermon.</span>
@@ -156,26 +157,26 @@
     <div onClick="{{ closeSeason }}" style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.6); display:flex; align-items:flex-start; justify-content:center; padding:48px 20px; overflow:auto; box-sizing:border-box;">
       <div onClick="{{ stop }}" style="width:100%; max-width:880px; background:#fff; border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 28px; border-bottom:1px solid #000;">
-          <div style="font-family:var(--font-display); font-weight:300; font-size:28px; line-height:1.1;">Seasonal <span style="font-family:var(--font-grotesque); text-transform:uppercase; color:#5d1fec;">colours</span></div>
+          <div style="font-family:var(--font-display); font-weight:300; font-size:28px; line-height:1.1;">Match <span style="font-family:var(--font-grotesque); text-transform:uppercase; color:#5d1fec;">my preach</span></div>
           <button onClick="{{ closeSeason }}" aria-label="Close" style="border:none; background:none; font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; color:#000; padding:8px;">Close</button>
         </div>
         <div style="padding:24px 28px; background:#f2f0ea; display:flex; flex-direction:column; gap:20px;">
           <button onClick="{{ pickChart }}" onDragOver="{{ chartOver }}" onDragLeave="{{ chartLeave }}" onDrop="{{ chartDrop }}" style="display:flex; flex-direction:column; align-items:center; gap:8px; padding:34px 24px; border:2px dashed {{ chartBorder }}; border-radius:14px; background:{{ chartBg }}; color:{{ chartFg }}; cursor:pointer; text-align:center; transition:background 150ms ease-out;">
-            <span style="font-family:var(--font-display); font-weight:300; font-size:26px; line-height:1.1;">Drop a colour chart here</span>
-            <span style="font-family:var(--font-sans); font-size:14px; opacity:0.8;">or click to choose one — a picture of the swatches (.png, .jpg, .webp) or a .pdf</span>
+            <span style="font-family:var(--font-display); font-weight:300; font-size:26px; line-height:1.1;">Drop in your preach screen</span>
+            <span style="font-family:var(--font-sans); font-size:14px; opacity:0.8;">or click to choose it — your series graphic or title slide (.png, .jpg, .webp or .pdf). It picks the colours out of it and sets your screens to match.</span>
           </button>
           <sc-if value="{{ hasBusy }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-family:var(--font-sans); font-size:14px; color:#5d1fec;">{{ seasonBusy }}</div></sc-if>
           <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:12px 14px; border:1px solid #c45236; border-radius:10px; background:#fff; font-family:var(--font-sans); font-size:14px; color:#c45236;">{{ seasonErr }}</div></sc-if>
           <sc-if value="{{ hasSaved }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-              <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#555;">Saved charts</span>
+              <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#555;">Saved preach screens</span>
               <sc-for list="{{ savedSets }}" as="v"><button onClick="{{ v.use }}" style="padding:6px 14px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:13px; cursor:pointer;" style-hover="background:#ffff5f;">{{ v.name }}</button></sc-for>
             </div>
           </sc-if>
           <sc-if value="{{ hasSwatches }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex; flex-direction:column; gap:10px;">
               <div style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#555;">Colours found — {{ swatchNote }}</div>
-              <div style="font-family:var(--font-sans); font-size:12px; line-height:1.45; color:#555;">A PNG or PDF chart gives the exact codes. A JPEG can shift a colour by a shade, so type the code from your brand sheet if it has to match exactly.</div>
+              <div style="font-family:var(--font-sans); font-size:12px; line-height:1.45; color:#555;">A PNG or PDF gives the exact codes. A JPEG can shift a colour by a shade, so type the code from your brand sheet if it has to match exactly.</div>
               <div style="display:flex; flex-wrap:wrap; gap:8px;">
                 <sc-for list="{{ swatches }}" as="w" hint-placeholder-count="6">
                   <button onClick="{{ w.toggle }}" aria-pressed="{{ w.on }}" title="{{ w.title }}" style="display:flex; align-items:center; gap:8px; padding:5px 14px 5px 5px; border:1px solid #000; border-radius:999px; background:{{ w.chipBg }}; color:{{ w.chipFg }}; opacity:{{ w.chipOpacity }}; cursor:pointer; font-family:var(--font-sans); font-size:13px;">
@@ -189,7 +190,7 @@
           <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex; flex-direction:column; gap:12px;">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-                <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#555;">Name this chart</span>
+                <span style="font-family:var(--font-grotesque); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#555;">Name this set</span>
                 <input value="{{ setName }}" onChange="{{ onSetName }}" placeholder="Christmas" aria-label="Name this colour chart" style="flex:1 1 200px; min-width:140px; font-family:var(--font-sans); font-size:14px; padding:9px 12px; border:1px solid rgba(0,0,0,0.25); border-radius:10px; background:#fff; color:#000;">
               </div>
               <sc-for list="{{ seasonRows }}" as="r" hint-placeholder-count="3">
@@ -2048,7 +2049,7 @@ class Component extends DCLogic {
       c.getContext('2d').drawImage(img, 0, 0); return c;
     } finally { URL.revokeObjectURL(url); }
   }
-  extractSwatches(cv) {
+  extractSwatches(cv, loose) {
     const k = Math.min(1, 320 / Math.max(cv.width, cv.height, 1));
     const w = Math.max(3, Math.round(cv.width * k)), h = Math.max(3, Math.round(cv.height * k));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -2058,10 +2059,12 @@ class Component extends DCLogic {
     const at = (x, y) => (y * w + x) * 4, buckets = new Map(), exact = new Map(); let flat = 0;
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
       const i = at(x, y); if (d[i + 3] < 250) continue;
-      let ok = true;
-      const ns = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
-      for (let q = 0; q < 4; q++) { const j = ns[q]; if (d[j + 3] < 250 || Math.abs(d[j] - d[i]) > 6 || Math.abs(d[j + 1] - d[i + 1]) > 6 || Math.abs(d[j + 2] - d[i + 2]) > 6) { ok = false; break; } }
-      if (!ok) continue;
+      if (!loose) {
+        let ok = true;
+        const ns = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
+        for (let q = 0; q < 4; q++) { const j = ns[q]; if (d[j + 3] < 250 || Math.abs(d[j] - d[i]) > 6 || Math.abs(d[j + 1] - d[i + 1]) > 6 || Math.abs(d[j + 2] - d[i + 2]) > 6) { ok = false; break; } }
+        if (!ok) continue;
+      }
       flat++;
       const ek = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; exact.set(ek, (exact.get(ek) || 0) + 1);
       const key = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3), b = buckets.get(key);
@@ -2069,7 +2072,7 @@ class Component extends DCLogic {
     }
     if (!flat) return [];
     const peaks = [...exact.values()].sort((a, b) => b - a);
-    if (peaks.slice(0, 5).reduce((a, x) => a + x, 0) / flat < Component.FLAT_PLATEAU) return [];
+    if (!loose && peaks.slice(0, 5).reduce((a, x) => a + x, 0) / flat < Component.FLAT_PLATEAU) return [];
     const list = [...buckets.values()].filter(b => b[3] >= Math.max(6, flat * 0.0015)).map(b => ({ hex: Component.hexOf([b[0] / b[3], b[1] / b[3], b[2] / b[3]]), n: b[3] })).sort((a, b) => b.n - a.n);
     const out = [];
     list.forEach(s => { const near = out.find(o => Component.gap(o.hex, s.hex) < Component.SWATCH_MERGE); if (near) near.n += s.n; else if (out.length < 16) out.push({ hex: s.hex, n: s.n }); });
@@ -2100,20 +2103,24 @@ class Component extends DCLogic {
   onChartFile = e => { const f = e.target.files && e.target.files[0]; if (f) this.loadChart(f); e.target.value = ''; };
   chartOver = e => { e.preventDefault(); e.stopPropagation(); if (!this.state.chartDrag) this.setState({ chartDrag: true }); };
   chartLeave = e => { e.preventDefault(); e.stopPropagation(); this.setState({ chartDrag: false }); };
-  chartDrop = e => { e.preventDefault(); e.stopPropagation(); this.setState({ chartDrag: false, drag: false }); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) this.loadChart(f); };
+  chartDrop = e => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && !this.state.seasonOpen) this.openSeason(); this.setState({ chartDrag: false, drag: false }); if (f) this.loadChart(f); };
   async loadChart(file) {
     const nm = (file.name || '').toLowerCase();
     if (!/\.(png|jpe?g|webp|gif|bmp|avif|pdf)$/.test(nm) && !/^image\//.test(file.type || '') && file.type !== 'application/pdf') {
-      this.setState({ seasonErr: 'That is not a picture or a PDF. Export the chart as a PNG, JPG or PDF and try again.', seasonBusy: '' }); return;
+      this.setState({ seasonErr: 'That is not a picture or a PDF. Export your preach screen as a PNG, JPG or PDF and try again.', seasonBusy: '' }); return;
     }
     this.setState({ seasonBusy: 'Reading ' + file.name + '…', seasonErr: '' });
     try {
-      const cv = await this.chartCanvas(file), sw = this.extractSwatches(cv);
-      if (sw.length < 2) { this.setState({ seasonBusy: '', seasonErr: 'No solid blocks of colour found in that file. A chart of plain swatches reads best — photographs, gradients and screenshots of text do not.' }); return; }
+      const cv = await this.chartCanvas(file);
+      // A swatch chart reads best, but a preach screen is a picture: if the flat
+      // reading finds nothing, take the colours off the whole image instead.
+      let sw = this.extractSwatches(cv);
+      if (sw.length < 2) sw = this.extractSwatches(cv, true);
+      if (sw.length < 2) { this.setState({ seasonBusy: '', seasonErr: 'No colour could be read out of that file. A screen with some solid colour in it reads best — a page of plain text has nothing to take.' }); return; }
       const name = (file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b[a-z]/g, c => c.toUpperCase());
-      this.setState({ sw, rows: this.buildRows(sw), setName: name.slice(0, 40) || 'Seasonal', seasonBusy: '', seasonErr: '' });
+      this.setState({ sw, rows: this.buildRows(sw), setName: name.slice(0, 40) || 'My preach', seasonBusy: '', seasonErr: '' });
     } catch (err) {
-      this.setState({ seasonBusy: '', seasonErr: 'Could not read that chart — ' + ((err && err.message) || 'unknown problem') });
+      this.setState({ seasonBusy: '', seasonErr: 'Could not read that file — ' + ((err && err.message) || 'unknown problem') });
     }
   }
   toggleSwatch(i) {
@@ -2138,7 +2145,7 @@ class Component extends DCLogic {
       while (used[nm] || Component.PAIRS[nm]) { nm = base + ' ' + n; n++; }
       used[nm] = 1; pairs[nm] = [r.bg, r.text === '#000' ? '#000' : '#fff', r.accent]; cycle.push(nm);
     });
-    const name = (this.state.setName || '').trim().slice(0, 40) || 'Seasonal', set = { name, pairs, cycle, at: Date.now() };
+    const name = (this.state.setName || '').trim().slice(0, 40) || 'My preach', set = { name, pairs, cycle, at: Date.now() };
     const st = this.readSeasonStore();
     st.sets = [set, ...st.sets.filter(s => s.name !== name)].slice(0, 8); st.active = name;
     this.writeSeasonStore(st);
