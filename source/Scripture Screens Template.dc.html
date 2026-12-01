@@ -1352,7 +1352,7 @@ class Component extends DCLogic {
         this.setState({ exporting: i + 1 });
       }
       const out = zip ? await zip.generateAsync({ type: 'blob' }) : await pptx.write({ outputType: 'blob' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = zip ? 'scripture-screens.zip' : 'scripture-screens.pptx';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = zip ? 'sermon-slides.zip' : 'sermon-slides.pptx';
       document.body.appendChild(a); a.click(); a.remove();
     } catch (err) { this.setState({ error: 'Export failed: ' + (err && err.message || err) }); }
     this.setState({ exporting: null });
