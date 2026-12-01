@@ -407,11 +407,6 @@ class Component extends DCLogic {
     }
     return out;
   }
-  // The steps of one build are a block: they were made together, they read as
-  // one screen being lit, and an order that interleaves them with something
-  // else is never what anyone meant. Every other slide is a block of one.
-  blockOf(k) { const s = String(k || ''); return s.indexOf('x:') === 0 ? s.split('#')[0] : s; }
-  blockKeys(k) { const b = this.blockOf(k); return (this.slides || []).map(s => s.key).filter(x => this.blockOf(x) === b); }
   resetOrder = () => this.setState({ order: null });
   dragDown = e => {
     if (this._drag || (e.button !== undefined && e.button !== 0)) return;
@@ -453,23 +448,13 @@ class Component extends DCLogic {
     d.ghost.style.transform = 'translate(' + Math.round(d.cx - d.ox * 0.55) + 'px,' + Math.round(d.cy - d.oy * 0.55) + 'px) scale(0.55)';
     if (d.cy < 70) window.scrollBy(0, -14); else if (d.cy > window.innerHeight - 70) window.scrollBy(0, 14);
     const el = document.elementFromPoint(d.cx, d.cy), tc = el && el.closest ? el.closest('[data-vk]') : null;
-    const tvk = tc ? tc.getAttribute('data-vk') : null;
-    // There is nowhere to drop inside the block you are carrying, so hovering
-    // your own steps offers nothing rather than offering a move that does not
-    // happen.
-    if (tvk && this.blockOf(tvk) === this.blockOf(d.vk)) { d.target = null; d.bar.style.display = 'none'; return; }
     if (tc && tc !== d.card) {
       const r = tc.getBoundingClientRect(), grid = tc.parentElement, cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
+      d.target = tc.getAttribute('data-vk');
       d.side = cols > 1 ? (d.cx < r.left + r.width / 2 ? 'before' : 'after') : (d.cy < r.top + r.height / 2 ? 'before' : 'after');
-      // Land at the edge of the block under the pointer, never between two of
-      // its steps, and draw the bar against that edge so the line shown is the
-      // line the drop will take.
-      const bk = this.blockKeys(tvk), edge = d.side === 'before' ? bk[0] : bk[bk.length - 1];
-      d.target = edge || tvk;
-      const ec = (edge && edge !== tvk && grid ? grid.querySelector('[data-vk="' + edge + '"]') : null) || tc, er = ec.getBoundingClientRect();
       const b = d.bar.style; b.display = 'block';
-      if (cols > 1) { b.width = '6px'; b.height = er.height + 'px'; b.top = er.top + 'px'; b.left = (d.side === 'before' ? er.left - 15 : er.right + 9) + 'px'; }
-      else { b.height = '6px'; b.width = er.width + 'px'; b.left = er.left + 'px'; b.top = (d.side === 'before' ? er.top - 9 : er.bottom + 3) + 'px'; }
+      if (cols > 1) { b.width = '6px'; b.height = r.height + 'px'; b.top = r.top + 'px'; b.left = (d.side === 'before' ? r.left - 15 : r.right + 9) + 'px'; }
+      else { b.height = '6px'; b.width = r.width + 'px'; b.left = r.left + 'px'; b.top = (d.side === 'before' ? r.top - 9 : r.bottom + 3) + 'px'; }
     }
   }
   dragEnd = e => {
@@ -478,10 +463,9 @@ class Component extends DCLogic {
     this.dragCleanup();
     if (was) { this._swallow = true; setTimeout(() => { this._swallow = false; }, 100); }
     if (move) {
-      const keys = (this.slides || []).map(s => s.key), moving = this.blockKeys(move.vk), mset = new Set(moving);
-      const others = keys.filter(k => !mset.has(k));
+      const keys = (this.slides || []).map(s => s.key), others = keys.filter(k => k !== move.vk);
       let ti = others.indexOf(move.target); if (ti < 0) return; if (move.side === 'after') ti++;
-      others.splice(ti, 0, ...moving); this.setState({ order: others });
+      others.splice(ti, 0, move.vk); this.setState({ order: others });
     }
   };
   dragCancel = () => this.dragCleanup();
@@ -1111,7 +1095,7 @@ class Component extends DCLogic {
     // A build joins a hand-made order as every one of its steps, or the steps
     // it did not name would be placed one by one by the fallback below.
     const newKeys = this.seqCount(item) > 1 ? Array.from({ length: this.seqCount(item) }, (_, i) => 'x:' + item.id + '#' + i) : ['x:' + item.id];
-    if (order && tgt) { const keys = slides.map(x => x.key).filter(k => this.blockOf(k) !== 'x:' + item.id); let ti = keys.indexOf(tgt.key); if (ti >= 0) { if (!before) ti++; keys.splice(ti, 0, ...newKeys); order = keys; } }
+    if (order && tgt) { const keys = slides.map(x => x.key).filter(k => k !== 'x:' + item.id); let ti = keys.indexOf(tgt.key); if (ti >= 0) { if (!before) ti++; keys.splice(ti, 0, ...newKeys); order = keys; } }
     this.setState(s => ({ order, extras: [...(s.extras || []), item], ax: { ...s.ax, notes: '', attempt: 0, step: 0, seqOn: false, err: '', undo: null, msg: this.axSeq() ? 'Added to your slides as ' + this.axRows() + ' steps.' : 'Added to your slides.' } }));
   };
   rayUrl(white) { const el = document.querySelector('img[data-ray="' + (white ? 'white' : 'black') + '"]'); return el ? el.src : ''; }
