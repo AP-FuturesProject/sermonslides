@@ -106,6 +106,21 @@
         <sc-if value="{{ axReady }}" hint-placeholder-val="{{ false }}">
           <div ref="{{ axBoxRef }}" onClick="{{ openZoomAx }}" title="Click to enlarge" style="position:relative; aspect-ratio:{{ aspect }}; overflow:hidden; border-radius:6px; border:1px solid rgba(0,0,0,0.2); background:#000; cursor:zoom-in;" style-hover="outline:3px solid #5d1fec; outline-offset:2px;"><div ref="{{ axRef }}" style="position:absolute; left:0; top:0; width:{{ dW }}px; height:{{ dH }}px; transform:scale({{ axScale }}); transform-origin:0 0; overflow:hidden;"></div></div>
           <button onClick="{{ axRegen }}" style="align-self:flex-start; padding:10px 20px; border:1px solid #000; border-radius:999px; background:#000; color:#fff; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="opacity:0.88;">Regenerate</button>
+          <sc-if value="{{ axCanSeq }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:10px; padding:14px; border:1px solid rgba(0,0,0,0.2); border-radius:12px;">
+              <span style="font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.22em; text-transform:uppercase; color:#000;">Build step by step</span>
+              <span style="font-size:13px; line-height:1.45; color:#333;">Make one screen per line, so you can reveal or highlight your points one at a time as you preach. They come out as ordinary slides you click through.</span>
+              <button onClick="{{ axToggleSeq }}" style="align-self:flex-start; padding:8px 16px; border:1px solid #000; border-radius:999px; background:{{ axSeqBg }}; color:{{ axSeqFg }}; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="opacity:0.88;">{{ axSeqLabel }}</button>
+              <sc-if value="{{ axSeqOn }}" hint-placeholder-val="{{ false }}">
+                <select value="{{ axSeqMode }}" onChange="{{ axOnSeqMode }}" aria-label="Build style" style="padding:8px 10px; border:1px solid rgba(0,0,0,0.2); border-radius:8px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px;"><option value="highlight">Highlight one at a time</option><option value="reveal">Reveal one at a time</option><option value="both">Reveal and highlight</option></select>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <button onClick="{{ axStepPrev }}" aria-label="Previous step" style="flex:none; width:34px; height:34px; padding:0; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px; line-height:1; cursor:pointer;" style-hover="background:#f2f0ea;">&#9664;</button>
+                  <span style="font-family:var(--font-sans); font-size:14px; color:#000;">{{ axStepLabel }}</span>
+                  <button onClick="{{ axStepNext }}" aria-label="Next step" style="flex:none; width:34px; height:34px; padding:0; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px; line-height:1; cursor:pointer;" style-hover="background:#f2f0ea;">&#9654;</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
           <div style="display:flex; flex-direction:column; gap:8px;">
             <span style="font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.22em; text-transform:uppercase; color:#000;">Add to slides</span>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -321,7 +336,8 @@ class Component extends DCLogic {
   static gap(a, b) { const p = Component.rgbOf(a), q = Component.rgbOf(b), rm = (p[0] + q[0]) / 2, dr = p[0] - q[0], dg = p[1] - q[1], db = p[2] - q[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); }
   static inkOn(bg) { return Component.ratio(bg, '#000') >= Component.ratio(bg, '#fff') ? '#000' : '#fff'; }
   static nameOf(hex) { let best = Component.NAMED[0], bd = Infinity; for (const n of Component.NAMED) { const d = Component.gap(hex, n[1]); if (d < bd) { bd = d; best = n; } } return best[0]; }
-  static BOOKS = new Set('lorem ipsum dolor amet genesis exodus leviticus numbers deuteronomy joshua judges ruth samuel kings chronicles ezra nehemiah esther job psalm psalms proverbs ecclesiastes song isaiah jeremiah lamentations ezekiel daniel hosea joel amos obadiah jonah micah nahum habakkuk zephaniah haggai zechariah malachi matthew mark luke john acts romans corinthians galatians ephesians philippians colossians thessalonians timothy titus philemon hebrews james peter jude revelation gen ex exod lev num deut josh judg sam kgs chron neh esth ps psa prov eccl isa jer lam ezek dan hos obad mic nah hab zeph hag zech mal matt mk lk jn rom cor gal eph phil col thess tim tit philem heb jas pet rev'.split(' '));
+  static BOOKS = new Set('lorem ipsum dolor amet genesis gen gn ge exodus exod exo ex leviticus lev lv le numbers num nu nm deuteronomy deut dt de joshua josh jos jsh judges judg jdg jg ruth rth ru samuel sam sa sm kings kgs ki kg chronicles chron chr ch ezra ezr nehemiah neh ne esther esth est job jb psalm psalms ps psa pss psm pslm proverbs prov prv pro pr ecclesiastes eccl eccles ecc ec qoheleth qoh song songs sos sg canticles cant isaiah isa is jeremiah jer jr lamentations lam la ezekiel ezek ezk eze daniel dan dn da hosea hos ho joel jl amos am obadiah obad oba ob jonah jon jnh micah mic mi nahum nah na habakkuk hab hb zephaniah zeph zep haggai hag hg zechariah zech zec malachi mal ml matthew matt mat mt mark mk mrk mr luke lk luk lu john jn jhn joh acts act ac romans rom ro rm corinthians cor co galatians gal ga ephesians eph ep philippians phil php phi colossians col cl thessalonians thess thes th timothy tim tm titus tit tt philemon philem phlm phm hebrews heb james jas jam peter pet pt pe jude jud revelation revelations rev re apocalypse apoc'.split(' '));
+  static NOT_BOOKS = new Set('a an and as at about around before but by for from in into of on or the this that to until till with when while you your we our it its is was were be been see read page pages point points step steps part parts section sections week weeks day days session sessions chapter chapters level levels room rooms service services doors time times note notes slide slides question questions prayer illustration example examples intro outro cost price age ages year years team teams group groups option options round item items scene track title heading figure fig table line lines number vol volume ref reference verse verses'.split(' '));
   static PLACEHOLDER = [
     '**Lorem 1:1** Lorem ipsum **dolor sit** amet, consectetur adipiscing elit, sed do eiusmod tempor.',
     '**Ipsum 3:16** Ut enim ad minim veniam, **quis nostrud** exercitation ullamco laboris nisi ut aliquip.',
@@ -347,7 +363,7 @@ class Component extends DCLogic {
     const r = (textW / (92 * k * 0.5)) / 36;
     return { ...sz, wide, k, pad, side, textW, r, ref: Math.round(56 * k), markW: Math.round(62 * k), markH: Math.round(64 * k), refGap: Math.round(30 * k), availH: wide ? sz.H - pad - (56 * k + 70 * k) - (pad * 0.8 + 28 * k + 50 * k) : sz.H - 2 * pad - 120 * k };
   }
-  state = { title: '', showTitle: false, size: 'std', gridW: 0, text: Component.PLACEHOLDER, overrides: {}, images: [], order: null, open: { 2: false, 3: false, 4: false }, scale: 0.24, exporting: null, error: '', drag: false, extras: [], ax: { notes: '', err: '', msg: '', undo: null, attempt: 0, where: 'after', target: '' } };
+  state = { title: '', showTitle: false, size: 'std', gridW: 0, text: Component.PLACEHOLDER, overrides: {}, images: [], order: null, open: { 2: false, 3: false, 4: false }, scale: 0.24, exporting: null, error: '', drag: false, extras: [], ax: { notes: '', err: '', msg: '', undo: null, attempt: 0, where: 'after', target: '', seqOn: false, seqMode: 'highlight', step: 0 } };
   nodes = {}; refFns = {}; pairFns = {}; selFns = {};
 
   componentDidMount() { this.paintHl(); this.restoreSeason(); document.addEventListener('pointerdown', this.dragDown, true); document.addEventListener('click', this.clickGuard, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.axEl) this.fitScreen(this.axEl); Object.values(this._exEls || {}).forEach(el => el.isConnected && this.fitScreen(el)); }); window.addEventListener('keydown', this.onKey); window.addEventListener('dragenter', this.onWinDragEnter, true); window.addEventListener('dragover', this.onWinDragOver, true); window.addEventListener('drop', this.onWinDrop, true); window.addEventListener('dragend', this.dragOff, true); this.checkFit(); this._pulseT = setTimeout(() => this.setState({ pulse: true }), 30000); }
@@ -391,6 +407,11 @@ class Component extends DCLogic {
     }
     return out;
   }
+  // The steps of one build are a block: they were made together, they read as
+  // one screen being lit, and an order that interleaves them with something
+  // else is never what anyone meant. Every other slide is a block of one.
+  blockOf(k) { const s = String(k || ''); return s.indexOf('x:') === 0 ? s.split('#')[0] : s; }
+  blockKeys(k) { const b = this.blockOf(k); return (this.slides || []).map(s => s.key).filter(x => this.blockOf(x) === b); }
   resetOrder = () => this.setState({ order: null });
   dragDown = e => {
     if (this._drag || (e.button !== undefined && e.button !== 0)) return;
@@ -432,13 +453,23 @@ class Component extends DCLogic {
     d.ghost.style.transform = 'translate(' + Math.round(d.cx - d.ox * 0.55) + 'px,' + Math.round(d.cy - d.oy * 0.55) + 'px) scale(0.55)';
     if (d.cy < 70) window.scrollBy(0, -14); else if (d.cy > window.innerHeight - 70) window.scrollBy(0, 14);
     const el = document.elementFromPoint(d.cx, d.cy), tc = el && el.closest ? el.closest('[data-vk]') : null;
+    const tvk = tc ? tc.getAttribute('data-vk') : null;
+    // There is nowhere to drop inside the block you are carrying, so hovering
+    // your own steps offers nothing rather than offering a move that does not
+    // happen.
+    if (tvk && this.blockOf(tvk) === this.blockOf(d.vk)) { d.target = null; d.bar.style.display = 'none'; return; }
     if (tc && tc !== d.card) {
       const r = tc.getBoundingClientRect(), grid = tc.parentElement, cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
-      d.target = tc.getAttribute('data-vk');
       d.side = cols > 1 ? (d.cx < r.left + r.width / 2 ? 'before' : 'after') : (d.cy < r.top + r.height / 2 ? 'before' : 'after');
+      // Land at the edge of the block under the pointer, never between two of
+      // its steps, and draw the bar against that edge so the line shown is the
+      // line the drop will take.
+      const bk = this.blockKeys(tvk), edge = d.side === 'before' ? bk[0] : bk[bk.length - 1];
+      d.target = edge || tvk;
+      const ec = (edge && edge !== tvk && grid ? grid.querySelector('[data-vk="' + edge + '"]') : null) || tc, er = ec.getBoundingClientRect();
       const b = d.bar.style; b.display = 'block';
-      if (cols > 1) { b.width = '6px'; b.height = r.height + 'px'; b.top = r.top + 'px'; b.left = (d.side === 'before' ? r.left - 15 : r.right + 9) + 'px'; }
-      else { b.height = '6px'; b.width = r.width + 'px'; b.left = r.left + 'px'; b.top = (d.side === 'before' ? r.top - 9 : r.bottom + 3) + 'px'; }
+      if (cols > 1) { b.width = '6px'; b.height = er.height + 'px'; b.top = er.top + 'px'; b.left = (d.side === 'before' ? er.left - 15 : er.right + 9) + 'px'; }
+      else { b.height = '6px'; b.width = er.width + 'px'; b.left = er.left + 'px'; b.top = (d.side === 'before' ? er.top - 9 : er.bottom + 3) + 'px'; }
     }
   }
   dragEnd = e => {
@@ -447,9 +478,10 @@ class Component extends DCLogic {
     this.dragCleanup();
     if (was) { this._swallow = true; setTimeout(() => { this._swallow = false; }, 100); }
     if (move) {
-      const keys = (this.slides || []).map(s => s.key), others = keys.filter(k => k !== move.vk);
+      const keys = (this.slides || []).map(s => s.key), moving = this.blockKeys(move.vk), mset = new Set(moving);
+      const others = keys.filter(k => !mset.has(k));
       let ti = others.indexOf(move.target); if (ti < 0) return; if (move.side === 'after') ti++;
-      others.splice(ti, 0, move.vk); this.setState({ order: others });
+      others.splice(ti, 0, ...moving); this.setState({ order: others });
     }
   };
   dragCancel = () => this.dragCleanup();
@@ -561,7 +593,7 @@ class Component extends DCLogic {
       if (!text.trim()) throw new Error('no text found in that file.');
       text = text.split(/\n+/).map(l => l.trim()).filter(Boolean).join('\n\n');
       const first = text.split(/\n+/).map(l => this.clean(l).replace(/\*\*/g, '').trim()).find(Boolean) || '';
-      const title = first && !this.validRef(first.match(this.refRegex(false))) && !this.validRef(first.match(this.chapRegex(false))) && !this.verseRegex().test(first) && !/^\[\[Image/i.test(first) && first.length <= 60 ? first : this.state.title;
+      const title = first && !this.refMatchOk(first.match(this.refRegex(false)), first) && !this.validRef(first.match(this.chapRegex(false))) && !this.verseRegex().test(first) && !/^\[\[Image/i.test(first) && first.length <= 60 ? first : this.state.title;
       (this.state.images || []).forEach(u => URL.revokeObjectURL(u));
       this.setState({ text, title, images: fin.urls, overrides: {}, emph: {}, cond: {}, gen: {}, extras: [], order: null, error: '', uploaded: true });
     } catch (err) { this.setState({ error: /›|Re-save|supported|too big|plain text/.test(err.message) ? err.message : 'Could not read that file: ' + err.message }); }
@@ -691,6 +723,14 @@ class Component extends DCLogic {
   }
 
   clean(s) { return s.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/\u00a0/g, ' '); }
+  // XML cannot carry most control characters, and html-to-image draws a slide
+  // by loading the slide's own markup as an SVG image - so one stray control
+  // character anywhere on a screen makes that SVG unparseable and the whole
+  // export dies. They draw as nothing, so drop them as the words are painted
+  // rather than let them reach the exporter. Not in hlHtml: the Step 3 overlay
+  // has to keep every character the textarea has, at the width the textarea
+  // gives it, or the two layers drift apart.
+  xmlText(x) { return String(x).replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, ''); }
   toChars(line) {
     const out = []; let bold = false, i = 0;
     while (i < line.length) {
@@ -714,7 +754,15 @@ class Component extends DCLogic {
     const VER = '(?:[\\s,]*\\(?(NASB1995|NASB2020|NKJV|NIRV|NIVUK|NRSVUE|NRSV|NASB|NABRE|HCSB|AMPC|WEBBE|DARBY|EASY|NET|NIV|NLT|ESV|KJV|MSG|TPT|CSB|AMP|BSB|NCV|GNT|GNB|CEV|ERV|WEB|YLT|NJB|TLB|LSB|LEB|ISV|GWT|CEB|MEV|NOG|ICB|RSV|ASV|ESVUK|NIVUK|PHILLIPS|VOICE|GW|JB|NIB)\\)?(?![A-Za-z0-9]))?';
     return atEnd ? new RegExp('[\\s(—–-]*\\(?\\s*' + BOOK + '\\.?\\s*' + NUMS + VER + '\\s*\\)?\\s*$') : new RegExp('^\\s*' + BOOK + '\\.?\\s*' + NUMS + VER);
   }
-  validRef(m) { return m && Component.BOOKS.has(m[1].replace(/^[1-3]\s?/, '').split(/\s+/)[0].toLowerCase()); }
+  bookTok(m) { return m && m[1] ? m[1].replace(/^[1-3]\s?/, '').split(/\s+/)[0].replace(/[.'’]+$/, '') : ''; }
+  validRef(m) { const t = this.bookTok(m); return !!t && Component.BOOKS.has(t.toLowerCase()) && (t.length > 2 || /^[A-Z]/.test(t)); }
+  looseRef(m) {
+    const t = this.bookTok(m);
+    if (t.length < 3 || !/^[A-Z][A-Za-z]*$/.test(t) || Component.NOT_BOOKS.has(t.toLowerCase())) return false;
+    const n = (m[2] || '').match(/^(\d+):(\d+)/);
+    return !!n && +n[1] >= 1 && +n[1] <= 150 && +n[2] >= 1 && +n[2] <= 176;
+  }
+  refMatchOk(m, plain) { return this.validRef(m) || (this.looseRef(m) && !/^\s*[ap]\.?\s?m\.?\b/i.test(String(plain || '').slice(m.index + m[0].length))); }
   fmtRef(m) { return m[1].replace(/\s+/g, ' ') + ' ' + m[2].replace(/\s*[-–—]\s*/g, '–').replace(/\s*,\s*/g, ', '); }
   span(ch) { return ch.length ? { vs: ch[0].o, ve: ch[ch.length - 1].o + ch[ch.length - 1].c.length } : { vs: 0, ve: 0 }; }
   buildPieces(ps) {
@@ -793,16 +841,16 @@ class Component extends DCLogic {
   // The reference is painted here for the same reason the verse is: anything
   // the renderer owns it also diffs, and contenteditable rebuilds these nodes.
   refHtml(s) {
-    const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = x => this.xmlText(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return esc(s.ref) + (s.trans ? '<span style="font-size:0.5em; letter-spacing:0.22em; margin-left:0.7em;">' + esc(s.trans) + '</span>' : '');
   }
   paintRefEl(k) {
     const el = this._rEls && this._rEls[k];
     if (!el || !el.isConnected || this._editKey === 'r:' + k) return;
     const s = (this.slides || []).find(x => x.key === k && x.isText);
-    if (!s || el.dataset.rkey === s.rkey) return;
+    if (!s || el._rkey === s.rkey) return;
     el.innerHTML = this.refHtml(s);
-    el.dataset.rkey = s.rkey;
+    el._rkey = s.rkey;
   }
   // A reference that no longer reads as one would quietly stop being a passage
   // and take its screen with it, so an edit that does not parse is refused and
@@ -810,14 +858,14 @@ class Component extends DCLogic {
   refOk(t) {
     const s = this.clean(t).trim(); if (!s) return false;
     let m = s.match(this.refRegex(false));
-    if (this.validRef(m) && m.index === 0) return true;
+    if (this.refMatchOk(m, s) && m.index === 0) return true;
     m = s.match(this.chapRegex(false));
     if (this.validRef(m) && m.index === 0) return true;
     return this.verseRegex().test(s);
   }
   commitRef(k, pi, el) {
     const P = (this._passages || [])[pi], text = this.state.text;
-    const revert = () => { if (el) { delete el.dataset.rkey; this.paintRefEl(k); } };
+    const revert = () => { if (el) { el._rkey = null; this.paintRefEl(k); } };
     if (!el || !P || P.rb == null) return revert();
     const t = this.clean(el.textContent || '').replace(/\s+/g, ' ').trim();
     // The matched span carries whatever separated the reference from the verse,
@@ -851,13 +899,13 @@ class Component extends DCLogic {
         // bold to mean here. Block it rather than show it and lose it on blur.
         if ((e.metaKey || e.ctrlKey) && !e.altKey && /^[biu]$/i.test(e.key)) { e.preventDefault(); }
         else if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
-        else if (e.key === 'Escape') { e.preventDefault(); this._editKey = null; delete el.dataset.rkey; this.paintRefEl(k); el.blur(); }
+        else if (e.key === 'Escape') { e.preventDefault(); this._editKey = null; el._rkey = null; this.paintRefEl(k); el.blur(); }
       });
     });
     return this.rFns[k];
   }
   verseHtml(s) {
-    const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const esc = x => this.xmlText(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return (s.tokens || []).map(t => (t.kw
       ? '<span data-kw="1" style="font-family:var(--font-grotesque); text-transform:uppercase; color:' + t.color + '; font-size:' + t.fs + '; line-height:' + t.klh + '; position:relative; top:' + t.top + ';">' + esc(t.text) + '</span>'
       : '<span>' + esc(t.text) + '</span>') + (t.br ? '<br>' : '')).join('');
@@ -866,9 +914,9 @@ class Component extends DCLogic {
     const el = this._vEls && this._vEls[k];
     if (!el || !el.isConnected || this._editKey === k) return;
     const s = (this.slides || []).find(x => x.key === k && x.isText);
-    if (!s || el.dataset.vkey === s.vkey) return;
+    if (!s || el._vkey === s.vkey) return;
     el.innerHTML = this.verseHtml(s);
-    el.dataset.vkey = s.vkey;
+    el._vkey = s.vkey;
     el.style.zoom = '';
   }
   // Write a slide's words back into the document text. A passage's words sit at
@@ -967,7 +1015,7 @@ class Component extends DCLogic {
           if (e.key === 'b' || e.key === 'B') this.toggleBoldVerse(k, pi, ci, el);
         }
         else if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
-        else if (e.key === 'Escape') { e.preventDefault(); this._editKey = null; el.style.zoom = ''; delete el.dataset.vkey; this.paintVerse(k); el.blur(); }
+        else if (e.key === 'Escape') { e.preventDefault(); this._editKey = null; el.style.zoom = ''; el._vkey = null; this.paintVerse(k); el.blur(); }
       });
     });
     return this.vFns[k];
@@ -1012,12 +1060,13 @@ class Component extends DCLogic {
     const el = this.zoEl, z = this.state.zoom; if (!el || !z) return;
     const D = this.dims(), a = this.state.ax || {};
     let notes = '', attempt = 0, pair = '';
-    if (z.src === 'ax') { notes = (a.notes || '').trim(); attempt = a.attempt || 0; pair = this.pairFor(attempt); }
-    else { const e = (this.state.extras || []).find(x => x.id === z.id); if (e) { notes = e.notes; attempt = e.attempt; pair = e.pair; } }
-    const key = notes + '|' + attempt + '|' + pair + '|' + D.id;
-    if (el.dataset.key === key) return;
-    el.innerHTML = notes ? this.renderExtra(this.parseNotes(notes), attempt, D, pair) : '';
-    el.dataset.key = key; this.fitScreen(el);
+    let seq = null, step = null;
+    if (z.src === 'ax') { notes = (a.notes || '').trim(); attempt = a.attempt || 0; pair = this.pairFor(attempt); seq = this.axSeq(); step = seq ? this.axStep() : null; }
+    else { const e = (this.state.extras || []).find(x => x.id === z.id); if (e) { notes = e.notes; attempt = e.attempt; pair = e.pair; if (z.step != null) { seq = e.seq; step = z.step; } } }
+    const key = notes + '|' + attempt + '|' + pair + '|' + D.id + '|' + (seq ? seq.mode : '') + '|' + (step == null ? '' : step);
+    if (el._paintKey === key) return;
+    el.innerHTML = notes ? this.renderExtra(this.parseNotes(notes), attempt, D, pair, seq, step) : '';
+    el._paintKey = key; this.fitScreen(el);
   }
   openIllus = () => this.setState({ illus: true });
   closeIllus = () => this.setState({ illus: false });
@@ -1033,7 +1082,17 @@ class Component extends DCLogic {
   axOnWhere = e => this.axSet({ where: e.target.value });
   axOnTarget = e => this.axSet({ target: e.target.value });
   axRegen = () => this.axSet({ attempt: (this.state.ax.attempt || 0) + 1 });
-  axClear = () => this.axSet({ notes: '', attempt: 0, err: '', msg: '', undo: null });
+  // How many steps a build has: one per row. Clamped everywhere it is read,
+  // because Tidy notes can change the row count under a chosen step.
+  axRows() { const m = this.parseNotes((this.state.ax.notes || '').trim()); return m && m.rows ? m.rows.length : 0; }
+  axSeq() { const a = this.state.ax || {}, n = this.axRows(); return a.seqOn && n >= 2 ? { mode: a.seqMode || 'highlight', count: n } : null; }
+  axStep() { const n = this.axRows(); return n ? Math.min(Math.max(this.state.ax.step || 0, 0), n - 1) : 0; }
+  axToggleSeq = () => this.axSet({ seqOn: !this.state.ax.seqOn, step: 0, msg: '' });
+  axOnSeqMode = e => this.axSet({ seqMode: e.target.value, msg: '' });
+  axStepPrev = () => { const n = this.axRows() || 1; this.axSet({ step: (this.axStep() + n - 1) % n }); };
+  axStepNext = () => { const n = this.axRows() || 1; this.axSet({ step: (this.axStep() + 1) % n }); };
+  seqCount(e) { if (!e || !e.seq) return 1; const m = this.parseNotes(e.notes), n = m && m.rows ? m.rows.length : 0; return Math.max(1, Math.min(e.seq.count || n, n || 1)); }
+  axClear = () => this.axSet({ notes: '', attempt: 0, err: '', msg: '', undo: null, seqOn: false, step: 0 });
   axAdd = () => {
     const ax = this.state.ax, slides = this.slides || [], ex = this.state.extras || [], notes = (ax.notes || '').trim();
     if (!notes) return;
@@ -1047,10 +1106,13 @@ class Component extends DCLogic {
       const e0 = ex.find(e => 'x:' + e.id === tgt.vk);
       if (e0) { at = e0.at; ord = e0.ord + (before ? -0.5 : 0.5); }
     }
-    const item = { id: 'x' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), at, ord, notes, attempt: ax.attempt || 0, pair: this.pairFor(ax.attempt || 0), label: notes.slice(0, 200) };
+    const item = { id: 'x' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36), at, ord, notes, attempt: ax.attempt || 0, pair: this.pairFor(ax.attempt || 0), label: notes.slice(0, 200), seq: this.axSeq() };
     let order = this.state.order || null;
-    if (order && tgt) { const keys = slides.map(x => x.key).filter(k => k !== 'x:' + item.id); let ti = keys.indexOf(tgt.key); if (ti >= 0) { if (!before) ti++; keys.splice(ti, 0, 'x:' + item.id); order = keys; } }
-    this.setState(s => ({ order, extras: [...(s.extras || []), item], ax: { ...s.ax, notes: '', attempt: 0, err: '', undo: null, msg: 'Added to your slides.' } }));
+    // A build joins a hand-made order as every one of its steps, or the steps
+    // it did not name would be placed one by one by the fallback below.
+    const newKeys = this.seqCount(item) > 1 ? Array.from({ length: this.seqCount(item) }, (_, i) => 'x:' + item.id + '#' + i) : ['x:' + item.id];
+    if (order && tgt) { const keys = slides.map(x => x.key).filter(k => this.blockOf(k) !== 'x:' + item.id); let ti = keys.indexOf(tgt.key); if (ti >= 0) { if (!before) ti++; keys.splice(ti, 0, ...newKeys); order = keys; } }
+    this.setState(s => ({ order, extras: [...(s.extras || []), item], ax: { ...s.ax, notes: '', attempt: 0, step: 0, seqOn: false, err: '', undo: null, msg: this.axSeq() ? 'Added to your slides as ' + this.axRows() + ' steps.' : 'Added to your slides.' } }));
   };
   rayUrl(white) { const el = document.querySelector('img[data-ray="' + (white ? 'white' : 'black') + '"]'); return el ? el.src : ''; }
   pairFor(attempt) { const C = this.cycle(); return C[(((this.state.extras || []).length * 7) + attempt * 5) % C.length]; }
@@ -1270,16 +1332,33 @@ class Component extends DCLogic {
     let s = 1; r.style.setProperty('--s', '1');
     for (let i = 0; i < 16 && s > 0.3 && (r.scrollHeight > r.clientHeight + 1 || r.scrollWidth > r.clientWidth + 1); i++) { s *= 0.92; r.style.setProperty('--s', s.toFixed(3)); }
   }
-  renderExtra(m, attempt, D, pairName) {
+  // A sequenced screen renders once per step: same layout, same scale, one
+  // row lit. seq is absent on every ordinary illustration screen, and every
+  // helper below is a no-op in that case, so the markup is byte-identical to
+  // what it was before sequencing existed.
+  renderExtra(m, attempt, D, pairName, seq, step) {
     if (!m) return '';
     const PP = this.pairs(), P = PP[pairName] || PP['Violet / Lemon'] || Component.PAIRS['Violet / Lemon'], bg = P[0], text = P[1], accent = P[2], k = D.k;
-    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), fs = n => 'calc(' + Math.round(n * k) + 'px * var(--s))', px = n => Math.round(n * k) + 'px';
+    const esc = s => this.xmlText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), fs = n => 'calc(' + Math.round(n * k) + 'px * var(--s))', px = n => Math.round(n * k) + 'px';
     const lum = hex => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255; };
     const ink = hex => lum(hex) > 0.6 ? '#000' : '#fff', rgba = (hex, a) => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return 'rgba(' + v.join(',') + ',' + a + ')'; };
     const lc = Math.abs(lum(accent) - lum(bg)) < 0.35 ? text : accent, titleColor = bg === '#000' ? accent : text, pad = Math.round(110 * k), side = D.wide ? Math.round(D.W * 0.12) : Math.round(150 * k);
     const title = m.title, rows = m.rows, tsz = title.length <= 18 ? 210 : title.length <= 32 ? 170 : title.length <= 55 ? 135 : title.length <= 90 ? 108 : 88;
+    // Row state. 'on' means untouched. A hidden row keeps its space so the
+    // fit scale and every line's position are identical across the steps —
+    // nothing may move or resize as the preacher advances. Orange / Violet is
+    // the one pairing whose accent sits too close to its background for lc to
+    // stay accent, so there a lit row separates on contrast: dim harder.
+    const hiC = lc, dimC = rgba(text, lc === text ? 0.3 : 0.42), sp = seq ? Math.min(Math.max(step || 0, 0), Math.max(rows.length - 1, 0)) : 0;
+    const st = i => { if (!seq) return 'on'; const md = seq.mode; return md === 'reveal' ? (i <= sp ? 'on' : 'off') : md === 'highlight' ? (i === sp ? 'hi' : 'dim') : i < sp ? 'dim' : i === sp ? 'hi' : 'off'; };
+    const rowCss = i => { const s = st(i); return s === 'off' ? 'visibility:hidden;' : s === 'dim' ? 'color:' + dimC + ';' : s === 'hi' ? 'color:' + hiC + ';' : ''; };
+    const labC = (i, c) => { const s = st(i); return s === 'dim' ? dimC : s === 'hi' ? hiC : c; };
+    // A solid accent block cannot dim its text and stay readable from the back
+    // row, so an inactive block fades the block itself instead.
+    const blockCss = i => { const s = st(i); return s === 'off' ? 'visibility:hidden;' : s === 'dim' ? 'background:' + rgba(accent, 0.22) + ';color:' + dimC + ';' : ''; };
+    const labB = (i, c) => st(i) === 'dim' ? dimC : c;
     const lab = (t, c) => '<div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + c + ';margin-bottom:' + px(6) + ';">' + esc(t) + '</div>';
-    const rowStack = (c, size) => rows.map(r => '<div style="margin-bottom:' + px(26) + ';">' + (r.label ? lab(r.label, c) : '') + '<div data-pt="1" style="font-size:' + fs(size) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('');
+    const rowStack = (c, size) => rows.map((r, i) => '<div style="margin-bottom:' + px(26) + ';' + rowCss(i) + '">' + (r.label ? lab(r.label, labC(i, c)) : '') + '<div data-pt="1" style="font-size:' + fs(size) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('');
     const logo = (white, left, bottom) => '<img src="' + this.rayUrl(white) + '" alt="" style="position:absolute;left:' + left + ';bottom:' + bottom + ';width:' + px(62) + ';height:' + px(64) + ';">';
     const root = (inner, pads) => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:flex;flex-direction:column;padding:' + (pads || (pad + 'px ' + side + 'px ' + (pad + Math.round(110 * k)) + 'px')) + ';">' + inner + '</div>';
     const h1 = (size, c, extra) => '<h1 data-pt="1" style="margin:0;font-weight:300;font-size:' + fs(size) + ';line-height:1.04;color:' + c + ';' + (extra || '') + '">' + esc(title) + '</h1>';
@@ -1289,23 +1368,37 @@ class Component extends DCLogic {
       () => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:grid;grid-template-columns:46% 54%;">' +
         '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.72), ink(accent)) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
         '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;"><div style="margin:auto 0;">' + rowStack(lc, 64) + '</div></div></div>',
-      () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(40) + ';') + '<div>' + rows.map(r => '<div data-pb="1" style="display:grid;grid-template-columns:30% 1fr;gap:' + px(40) + ';padding:' + px(22) + ' 0;border-top:2px solid ' + rgba(text, 0.35) + ';"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + lc + ';">' + esc(r.label) + '</div><div data-pt="1" style="font-size:' + fs(64) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px')),
-      () => root('<div style="margin:auto 0;text-align:center;">' + h1(tsz, titleColor) + '<div data-ps="1" style="width:' + px(140) + ';height:' + px(8) + ';background:' + lc + ';margin:' + px(44) + ' auto;"></div>' + rows.map(r => '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.2;margin-bottom:' + px(14) + ';">' + (r.label ? '<span style="font-family:var(--font-grotesque);font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + lc + ';">' + esc(r.label) + '</span> ' : '') + esc(r.text) + '</div>').join('') + '</div>' + logo(white, 'calc(50% - ' + px(31) + ')', pad + 'px')),
-      () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(36) + ';') + '<div>' + rows.map(r => '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + px(22) + ' ' + px(36) + ';margin-bottom:' + px(14) + ';">' + (r.label ? lab(r.label, ink(accent)) : '') + '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px'))
+      () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(40) + ';') + '<div>' + rows.map((r, i) => '<div data-pb="1" style="display:grid;grid-template-columns:30% 1fr;gap:' + px(40) + ';padding:' + px(22) + ' 0;border-top:2px solid ' + rgba(text, 0.35) + ';' + rowCss(i) + '"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</div><div data-pt="1" style="font-size:' + fs(64) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px')),
+      () => root('<div style="margin:auto 0;text-align:center;">' + h1(tsz, titleColor) + '<div data-ps="1" style="width:' + px(140) + ';height:' + px(8) + ';background:' + lc + ';margin:' + px(44) + ' auto;"></div>' + rows.map((r, i) => '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.2;margin-bottom:' + px(14) + ';' + rowCss(i) + '">' + (r.label ? '<span style="font-family:var(--font-grotesque);font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</span> ' : '') + esc(r.text) + '</div>').join('') + '</div>' + logo(white, 'calc(50% - ' + px(31) + ')', pad + 'px')),
+      // The ladder: the title parked on a colour panel while the rows step on
+      // the right, each ruled off and sharing the height evenly. The strongest
+      // shape for a build, because the title never moves and the eye has a
+      // fixed row to come back to.
+      () => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:grid;grid-template-columns:34% 66%;">' +
+        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.62), ink(accent)) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
+        '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;">' + rows.map((r, i) => '<div data-pb="1" style="flex:1 1 0;display:grid;grid-template-columns:24% 1fr;align-items:center;gap:' + px(24) + ';' + (i ? 'border-top:1px solid ' + rgba(text, 0.18) + ';' : '') + rowCss(i) + '"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</div><div data-pt="1" style="font-size:' + fs(72) + ';line-height:1.08;">' + esc(r.text) + '</div></div>').join('') + '</div></div>',
+      () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(36) + ';') + '<div>' + rows.map((r, i) => '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + px(22) + ' ' + px(36) + ';margin-bottom:' + px(14) + ';' + blockCss(i) + '">' + (r.label ? lab(r.label, labB(i, ink(accent))) : '') + '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px'))
     ];
     // Layouts 1 and 4 are built around label/value rows. With no rows, 1 leaves
     // half the screen empty and 4 renders the same as 2, so a statement screen
     // (a *SCREEN line, or a one-line note in Step 4) cycles only these three.
     if (!rows.length) { const ORDER = [3, 0, 2]; return L[ORDER[attempt % ORDER.length]](); }
-    const lblRows = rows.filter(r => r.label).length, base = (rows.length >= 3 && lblRows >= 2) ? 2 : rows.length >= 3 ? 4 : 0;
-    return L[(base + attempt) % L.length]();
+    const lblRows = rows.filter(r => r.label).length, base = (rows.length >= 3 && lblRows >= 2) ? 2 : rows.length >= 3 ? 5 : 0;
+    // The centred layout (index 3) has no row structure to anchor a highlight —
+    // a dimmed centred list reads as a rendering fault, so a build cycles past
+    // it. A build of labelled rows starts on the ladder, which is what it is
+    // for. With no sequence the ring is every layout in the old order.
+    const ring = seq ? [0, 1, 2, 4, 5] : [0, 1, 2, 3, 4, 5];
+    const bi = ring.indexOf(seq && lblRows >= 2 && rows.length >= 3 ? 4 : base);
+    return L[ring[((bi < 0 ? 0 : bi) + attempt) % ring.length]]();
   }
   syncAx() {
     const el = this.axEl, a = this.state.ax; if (!el) return;
-    const notes = (a.notes || '').trim(), D = this.dims(), key = notes + '|' + (a.attempt || 0) + '|' + D.id + '|' + (this.state.extras || []).length;
-    if (el.dataset.key === key) return;
-    el.innerHTML = notes ? this.renderExtra(this.parseNotes(notes), a.attempt || 0, D, this.pairFor(a.attempt || 0)) : '';
-    el.dataset.key = key; this.fitScreen(el);
+    const notes = (a.notes || '').trim(), D = this.dims(), sq = this.axSeq(), stp = this.axStep();
+    const key = notes + '|' + (a.attempt || 0) + '|' + D.id + '|' + (this.state.extras || []).length + '|' + (sq ? sq.mode : '') + '|' + (sq ? stp : '');
+    if (el._paintKey === key) return;
+    el.innerHTML = notes ? this.renderExtra(this.parseNotes(notes), a.attempt || 0, D, this.pairFor(a.attempt || 0), sq, stp) : '';
+    el._paintKey = key; this.fitScreen(el);
   }
   axRef = el => { this.axEl = el; this.syncAx(); };
   axBoxRef = el => {
@@ -1314,11 +1407,13 @@ class Component extends DCLogic {
     const m = () => { const w = el.clientWidth; if (w !== this.state.axW) this.setState({ axW: w }); };
     this.axRo = new ResizeObserver(m); this.axRo.observe(el); m();
   };
-  paintExtra(id) {
-    const e = (this.state.extras || []).find(x => x.id === id), el = this._exEls && this._exEls[id];
+  paintExtra(mk) {
+    const parts = String(mk).split('#'), id = parts[0], step = parts.length > 1 ? +parts[1] : null;
+    const e = (this.state.extras || []).find(x => x.id === id), el = this._exEls && this._exEls[mk];
     if (!e || !el || !el.isConnected) return;
-    const D = this.dims(), key = e.id + '|' + e.notes + '|' + e.attempt + '|' + e.pair + '|' + D.id;
-    if (el.dataset.key !== key) { el.innerHTML = this.renderExtra(this.parseNotes(e.notes), e.attempt, D, e.pair); el.dataset.key = key; this.fitScreen(el); }
+    const D = this.dims(), seq = step == null ? null : e.seq;
+    const key = mk + '|' + e.notes + '|' + e.attempt + '|' + e.pair + '|' + D.id + '|' + (seq ? seq.mode : '');
+    if (el._paintKey !== key) { el.innerHTML = this.renderExtra(this.parseNotes(e.notes), e.attempt, D, e.pair, seq, step); el._paintKey = key; this.fitScreen(el); }
   }
   // A *SCREEN slide the user has restyled is drawn by the same engine the
   // Illustration Screens in Step 4 use: its own text becomes the notes, and
@@ -1327,14 +1422,18 @@ class Component extends DCLogic {
     const info = this._styled && this._styled[k], el = this._stEls && this._stEls[k];
     if (!info || !el || !el.isConnected) return;
     const D = this.dims(), key = k + '|' + info.text + '|' + info.attempt + '|' + info.pair + '|' + D.id;
-    if (el.dataset.key !== key) { el.innerHTML = this.renderExtra(this.parseNotes(info.text), info.attempt, D, info.pair); el.dataset.key = key; this.fitScreen(el); }
+    if (el._paintKey !== key) { el.innerHTML = this.renderExtra(this.parseNotes(info.text), info.attempt, D, info.pair); el._paintKey = key; this.fitScreen(el); }
   }
-  extraSlide(e) {
-    const k = 'x:' + e.id;
+  // step is null for an ordinary illustration screen, which keeps the old
+  // 'x:<id>' key — saved reorder arrays and axAdd both build that key by hand.
+  // A build's steps are suffixed, one DOM node each, so export needs no change.
+  extraSlide(e, step, n) {
+    const sx = step == null ? '' : '#' + step, k = 'x:' + e.id + sx, mk = e.id + sx;
     this.exFns = this.exFns || {}; this.exDel = this.exDel || {}; this._exEls = this._exEls || {};
-    this.exFns[e.id] = this.exFns[e.id] || (el => { if (!el) return; this.nodes[k] = el; this._exEls[e.id] = el; this.paintExtra(e.id); });
+    this.exFns[mk] = this.exFns[mk] || (el => { if (!el) return; this.nodes[k] = el; this._exEls[mk] = el; this.paintExtra(mk); });
     this.exDel[e.id] = this.exDel[e.id] || (ev => { if (ev && ev.stopPropagation) ev.stopPropagation(); this.deleteExtra(e.id); });
-    return { key: k, vk: k, isExtra: true, isText: false, exRef: this.exFns[e.id], onSelect: () => this.setState({ zoom: { src: 'extra', id: e.id } }), onDelete: this.exDel[e.id], name: 'Illustration screen', cardTitle: 'Click to enlarge', bg: '#000', ref: '', tokens: [{ text: e.label || '' }], size: 0, emph: false };
+    const nm = step == null ? 'Illustration screen' : 'Illustration screen ' + (step + 1) + ' of ' + n;
+    return { key: k, vk: k, isExtra: true, isText: false, exRef: this.exFns[mk], onSelect: () => this.setState({ zoom: { src: 'extra', id: e.id, step } }), onDelete: this.exDel[e.id], name: nm, cardTitle: step == null ? 'Click to enlarge' : 'Step ' + (step + 1) + ' of ' + n + ' — click to enlarge', fname: step == null ? 'Illustration-screen' : 'Illustration-screen-' + (step + 1) + '-of-' + n, bg: '#000', ref: '', tokens: [{ text: e.label || '' }], size: 0, emph: false };
   }
   deleteExtra(id) {
     clearTimeout(this._undoT); this._undoT = setTimeout(() => this.setState({ undo: null }), 10000);
@@ -1385,8 +1484,8 @@ class Component extends DCLogic {
       }
       let m = plain.match(this.refRegex(false)), ref = null;
       const bc = (mm, n) => mm[1].replace(/\s+/g, ' ') + ' ' + n;
-      if (this.validRef(m)) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m[0].length, end: false }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
-      else if (this.validRef(m = plain.match(this.refRegex(true)))) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m.index, end: true }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
+      if (this.refMatchOk(m, plain)) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m[0].length, end: false }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
+      else if (this.refMatchOk(m = plain.match(this.refRegex(true)), plain)) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m.index, end: true }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
       else if (this.validRef(m = plain.match(this.chapRegex(false)))) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m[0].length, end: false }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
       else if (this.validRef(m = plain.match(this.chapRegex(true)))) { ref = { ref: this.fmtRef(m), trans: m[3] || '', cut: m.index, end: true }; ctx = { bc: bc(m, m[2].match(/^\d+/)[0]), trans: m[3] || '' }; }
       else if ((m = plain.match(this.verseRegex()))) { const rng = m[2] ? m[1] + '–' + m[2] : m[1]; ref = { ref: ctx ? ctx.bc + ':' + rng : (m[2] ? 'Verses ' : 'Verse ') + rng, trans: ctx ? ctx.trans : '', cut: m[0].length, end: false }; }
@@ -1527,7 +1626,7 @@ class Component extends DCLogic {
     }));
     const exs = (this.state.extras || []).slice().sort((a, b) => a.at - b.at || a.ord - b.ord), merged = []; let ei = 0;
     for (let i = 0; i <= slides.length; i++) {
-      while (ei < exs.length && Math.min(exs[ei].at, slides.length) <= i) merged.push(this.extraSlide(exs[ei++]));
+      while (ei < exs.length && Math.min(exs[ei].at, slides.length) <= i) { const xe = exs[ei++], xn = this.seqCount(xe); for (let xs = 0; xs < xn; xs++) merged.push(this.extraSlide(xe, xn > 1 ? xs : null, xn)); }
       if (i < slides.length) merged.push(slides[i]);
     }
     if (this.state.order) {
@@ -1536,7 +1635,7 @@ class Component extends DCLogic {
       merged.forEach(s => { if (have.has(s.key)) last = res.indexOf(s); else { res.splice(last + 1, 0, s); last++; } });
       merged.splice(0, merged.length, ...res);
     }
-    merged.forEach((s, i) => { const n = String(i + 1).padStart(2, '0'); s.slideLabel = 'Slide ' + (i + 1); s.num = n; s.file = n + '-' + (s.isExtra ? 'Illustration-screen' : s.fname) + '.png'; });
+    merged.forEach((s, i) => { const n = String(i + 1).padStart(2, '0'); s.slideLabel = 'Slide ' + (i + 1); s.num = n; s.file = n + '-' + s.fname + '.png'; });
     return merged;
   }
   toggleMenu = () => { if (this.state.exporting != null) return; this.setState(s => ({ menu: !s.menu, pulse: false })); };
@@ -1609,7 +1708,11 @@ class Component extends DCLogic {
     const root = this.nodes[s.key], scr = root && root.querySelector('.screen');
     if (!scr) return null;
     const IN = v => v / 96, PT = v => Math.round(v * 0.75 * 100) / 100;
-    const list = sel => Array.prototype.map.call(scr.querySelectorAll(sel), el => ({ el, g: this.geom(root, el) })).filter(o => o.g);
+    // A row hidden by a build still has a bounding box, so without this it
+    // would come out of PowerPoint as visible text while the PNG hides it.
+    // visibility inherits, so a hidden row's label and value answer too.
+    const shown = el => window.getComputedStyle(el).visibility !== 'hidden';
+    const list = sel => Array.prototype.map.call(scr.querySelectorAll(sel), el => ({ el, g: this.geom(root, el) })).filter(o => o.g && shown(o.el));
     const sl = pptx.addSlide(), bg = this.cssRGB(window.getComputedStyle(scr).backgroundColor);
     sl.background = { color: bg ? bg.hex : '000000' };
     const shapes = list('[data-ps]'), rules = list('[data-pb]'), imgs = list('img'), texts = list('[data-pt]');
@@ -1705,16 +1808,36 @@ class Component extends DCLogic {
             if (!sl) { sl = pptx.addSlide(); sl.addImage({ data: await toData(await shot(this.nodes[s.key])), x: 0, y: 0, w: IN(D.W), h: IN(D.H) }); }
           }
           const node = this.nodes[s.key];
-          sl.addNotes((s.isExtra && node ? String(node.textContent || '').replace(/\s+/g, ' ') : (s.ref ? s.ref + ': ' : '') + (s.tokens || []).map(t => t.text).join('')).trim() || s.name || '');
+          sl.addNotes((s.isExtra && node ? String(node.textContent || '').replace(/\s+/g, ' ') : (s.ref ? s.ref + (s.trans ? ' ' + s.trans : '') + ': ' : '') + (s.tokens || []).map(t => t.text).join('')).trim() || s.name || '');
         }
         this.setState({ exporting: i + 1 });
       }
       const out = zip ? await zip.generateAsync({ type: 'blob' }) : await pptx.write({ outputType: 'blob' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = this.exportName() + (zip ? '.zip' : '.pptx');
       document.body.appendChild(a); a.click(); a.remove();
-    } catch (err) { this.setState({ error: 'Export failed: ' + (err && err.message || err) }); }
+    } catch (err) { this.setState({ error: 'Export failed: ' + this.exportWhy(err) }); }
     this.setState({ exporting: null });
   };
+  // A picture that will not load rejects with an error Event, not an Error, and
+  // an Event printed as a message reads "[object Event]" - the cause thrown
+  // away. Dig it back out: html-to-image draws each slide by loading the
+  // slide's own markup as an SVG image, so for that image the XML parse error
+  // names the real fault exactly.
+  exportWhy(err) {
+    if (err && typeof err.message === 'string' && err.message) return err.message;
+    const t = err && (err.target || err.srcElement);
+    if (t && t.tagName) {
+      const src = String(t.src || t.href || ''), m = /^data:image\/svg\+xml[^,]*,/.exec(src);
+      if (!m) return 'could not load ' + t.tagName.toLowerCase() + (src ? ' ' + src.slice(0, 120) : '');
+      let why = '';
+      try {
+        const p = new DOMParser().parseFromString(decodeURIComponent(src.slice(m[0].length)), 'image/svg+xml').querySelector('parsererror');
+        if (p) why = String(p.textContent).replace(/This page contains the following errors:/i, '').replace(/Below is a rendering[\s\S]*$/i, '').replace(/\s+/g, ' ').trim();
+      } catch (e) {}
+      return 'a slide could not be drawn as a picture' + (why ? ' - ' + why : '');
+    }
+    return String(err && err.message || err);
+  }
   dimVals() {
     const D = this.dims(), gw = this.state.gridW || 900, gap = 24, min = Math.min(gw, D.W > 2000 ? 720 : 460);
     const cols = Math.max(1, Math.floor((gw + gap) / (min + gap))), colW = (gw - gap * (cols - 1)) / cols;
@@ -2101,7 +2224,7 @@ class Component extends DCLogic {
   renderVals() {
     const slides = this.build(); this.slides = slides;
     const notAdded = this.notAddedRows();
-    const passages = new Set(slides.filter(s => s.isText || s.isStyled).map(s => s.key.split(':')[0])).size, nExtra = slides.filter(s => s.isExtra).length;
+    const passages = new Set(slides.filter(s => s.isText || s.isStyled).map(s => s.key.split(':')[0])).size, nExtra = new Set(slides.filter(s => s.isExtra).map(s => s.key.split('#')[0])).size;
     const ax = this.state.ax || {}, axTg = slides.map(s => ({ v: s.vk, label: s.slideLabel + ' · ' + (s.name.length > 26 ? s.name.slice(0, 26) + '…' : s.name) }));
     const ex = this.state.exporting;
     return {
@@ -2109,6 +2232,8 @@ class Component extends DCLogic {
       maxLines: this.props.maxLines ?? 5,
       summary: slides.length ? `${slides.length} screens` + (passages ? ` from ${passages} passage${passages === 1 ? '' : 's'}` : '') + (nExtra ? `, ${nExtra} illustration` : '') : '',
       axNotes: ax.notes || '', axOnNotes: this.axOnNotes, axRegen: this.axRegen, axClear: this.axClear, axTidy: this.axTidy, axTidyLabel: ax.undo == null ? 'Tidy notes' : 'Undo tidy', axTidyStyle: { padding: '8px 16px', border: '1px solid ' + ((ax.notes || '').trim() ? '#000' : 'rgba(0,0,0,0.25)'), borderRadius: 999, background: '#fff', color: (ax.notes || '').trim() ? '#000' : 'rgba(0,0,0,0.45)', fontFamily: 'var(--font-sans)', fontSize: 14, cursor: 'pointer' }, axAdd: this.axAdd, axErr: ax.err || '', axMsg: ax.msg || '', axReady: !!(ax.notes || '').trim(), axBoxRef: this.axBoxRef, axRef: this.axRef, axScale: (this.state.axW || 380) / this.dims().W, axWhere: ax.where || 'after', axOnWhere: this.axOnWhere, axTarget: axTg.some(o => o.v === ax.target) ? ax.target : (axTg.length ? axTg[axTg.length - 1].v : ''), axOnTarget: this.axOnTarget, axTargets: axTg,
+      axCanSeq: this.axRows() >= 2, axSeqOn: !!this.axSeq(), axSeqMode: ax.seqMode || 'highlight', axToggleSeq: this.axToggleSeq, axOnSeqMode: this.axOnSeqMode, axStepPrev: this.axStepPrev, axStepNext: this.axStepNext,
+      axSeqBg: this.axSeq() ? '#5d1fec' : '#fff', axSeqFg: this.axSeq() ? '#fff' : '#000', axSeqLabel: this.axSeq() ? 'Building ' + this.axRows() + ' steps' : 'Build this screen step by step', axStepLabel: 'Step ' + (this.axStep() + 1) + ' of ' + this.axRows(),
       undoOn: !!this.state.undo, undoLabel: this.state.undo ? this.state.undo.label : '', undoDelete: this.undoDelete, menuOpen: !!this.state.menu, toggleMenu: this.toggleMenu, closeMenu: this.closeMenu, exportPng: this.exportPng, exportPptx: this.exportPptx, exportAnim: this.state.pulse && ex == null && slides.length ? 'fcPulse 2s ease-out infinite' : 'none', exportOpacity: ex != null || !slides.length ? 0.5 : 1, exportLabel: ex == null ? 'Download screens' : `Exporting ${ex}/${slides.length}…`, exportDisabled: ex != null || !slides.length,
       dropBorder: this.state.drag ? '#5d1fec' : 'rgba(0,0,0,0.2)',
       uploadBorder: this.state.drag ? '#ffff5f' : 'rgba(255,255,255,0.5)', uploadBg: this.state.drag ? '#5d1fec' : '#000',

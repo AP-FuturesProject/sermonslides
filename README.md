@@ -16,6 +16,10 @@ The words on a scripture screen are editable in place: click them and type. Ente
 
 **The verse's words are painted by `paintVerse`, not rendered as template children**, the way the Illustration Screens are. This is the whole reason the editor works. `contenteditable` rebuilds those nodes as someone types, and anything the renderer owns it also diffs — so if the renderer owns them, its next diff starts from nodes the browser has already replaced. In practice that meant the slide silently drifting away from the document (type `Extra text`, edit again, and the slide reads `text text` while the document reads `Extra text More`), or `removeChild` throwing and unmounting the whole page. Restoring the markup afterwards does not fix it, and nor does restoring the original node objects — both were tried. Owning the children here means an edit and a re-render cannot disagree. `vkey` is the identity of the painted words, so a repaint happens exactly when they change and never under the caret.
 
+**The paint keys are element properties, never `data-` attributes.** `_vkey`, `_rkey` and `_paintKey` are the renderer's own bookkeeping — the identity of what is currently painted, so a repaint happens exactly when it changes and never under the caret. Held on the element as properties they have the same lifetime as the attributes they replaced, and the exporter never sees them. Held as attributes they were serialised into the export, and `data-vkey` carries the whole verse joined on `\u0001` — a character XML has no way to carry — so every PNG export failed with `[object Event]`. Keep them off the DOM.
+
+A slide becomes a PNG by being serialised as XML inside an SVG `foreignObject`, so **anything on a screen has to be valid XML**. `xmlText` drops the characters XML forbids on the way into the painted markup (`verseHtml`, `refHtml`, `renderExtra`), because a stray control character out of a pasted PDF draws as nothing but takes the whole export down. Not in `hlHtml` — see Step 3 below, where every character has to keep the width the textarea gives it.
+
 Inside both editable areas the browser's own bold, italic and underline are taken over. Left alone they inject `<b>`, `<i>` and `<u>` into the slide, which shows immediately and then disappears when the words are read back out on commit — formatting that appears to work and silently does not. On the verse, Ctrl/Cmd + B does the real highlight; everything else is blocked. On the reference all three are blocked, because a reference has a single style in the design and there is nothing for bold to mean there.
 
 The reference line is editable the same way, and painted by `paintRefEl` for the same reason. Its edit is written back over the reference's own characters in the source: `passages` now records `rb`/`rl`, the absolute span the reference occupies, because a reference can sit on a different line from the words it belongs to and because the displayed form is normalised rather than verbatim. The span carries whatever separated the reference from the verse, so that whitespace is put back around the new text. **An edit that no longer reads as a reference is refused and reverted** — otherwise the passage would quietly stop being a passage and take its screen with it.
@@ -48,7 +52,7 @@ If a message title has been entered, the downloaded file is named after it: `Don
 
 **Download screens → PowerPoint** builds real PowerPoint objects, not pictures: each scripture screen is a solid-colour slide with a live text box (body in Rhymes Display, bold keywords in Gal Gothic uppercase at the accent colour), the ray mark as a placed image, and separate text boxes for the reference and the message title. Geometry is measured off the live preview node, so position, size, line spacing and letter-spacing match the PNG. ProPresenter imports the .pptx and the operator can fix a typo in place during a service.
 
-Illustration screens (Step 4) are editable too. Rather than duplicating their five layouts, `renderExtra` tags each text leaf `data-pt`, each filled panel `data-ps` and each ruled row `data-pb`, and the exporter measures those tagged elements against the live screen and reads their computed style — so font, size, colour, letter-spacing, uppercasing and alignment come from the same CSS that draws the preview, and a layout change needs no change to the exporter. Panels and rules become filled rectangles; the ray mark is placed as an image. Uploaded image slides stay as images.
+Illustration screens (Step 4) are editable too. Rather than duplicating their six layouts, `renderExtra` tags each text leaf `data-pt`, each filled panel `data-ps` and each ruled row `data-pb`, and the exporter measures those tagged elements against the live screen and reads their computed style — so font, size, colour, letter-spacing, uppercasing and alignment come from the same CSS that draws the preview, and a layout change needs no change to the exporter. Panels and rules become filled rectangles; the ray mark is placed as an image. Uploaded image slides stay as images. A tagged element hidden by a step-by-step build is skipped: a hidden row still has a box on the page, so without that check it would come out of PowerPoint as visible text while the PNG hid it.
 
 One limit worth knowing: PowerPoint has no document flow, so every element lands in its own absolutely-positioned box. Each text box is given the vertical room down to whatever sits beneath it and is set to shrink text on overflow, so a line that wraps differently in PowerPoint shrinks inside its own box instead of running over the next row. If the operator types a much longer value into a row, that row's text gets smaller rather than pushing the rest of the screen down.
 
@@ -66,7 +70,27 @@ A line marked `*SCREEN` becomes a screen with no reference. Those slides carry a
 
 ## Illustration Screens (Step 4)
 
-Step 4 turns one set of pasted notes into a basic information screen to insert into a sermon, with no AI service or API key. The tool reads the notes (first line is the title, `Label: value` lines and lines starting with a time such as `7pm` become labelled rows) and lays them out in one of five layouts using the Futures fonts and colour pairings. Regenerate cycles to the next layout and colour pairing. The screen can be added before or after any slide, and is exported with the other screens as a PNG or in the PowerPoint file.
+Step 4 turns one set of pasted notes into a basic information screen to insert into a sermon, with no AI service or API key. The tool reads the notes (first line is the title, `Label: value` lines and lines starting with a time such as `7pm` become labelled rows) and lays them out in one of six layouts using the Futures fonts and colour pairings. Regenerate cycles to the next layout and colour pairing. The screen can be added before or after any slide, and is exported with the other screens as a PNG or in the PowerPoint file.
+
+### Build step by step
+
+A screen with two or more rows can be built one row at a time, so a point lands as the preacher reaches it rather than sitting on the wall from the first word. Tick **Build this screen step by step** and the one screen becomes one screen per row — same layout, same colours, same type size, one row lit. They go into the slide list as ordinary numbered slides (`Illustration screen 3 of 6`) and export as ordinary PNGs or PowerPoint slides, so the preacher clicks through them exactly like every other slide. There is nothing live to run and nothing for ProPresenter or EasyWorship to support.
+
+Three ways to build:
+
+- **Highlight one at a time** — every row on the wall, one lit, the rest dimmed. Good for a list the congregation should see whole while you work down it.
+- **Reveal one at a time** — rows appear as you go, nothing ahead given away.
+- **Reveal and highlight** — rows appear and the newest is lit, earlier ones dimmed back.
+
+Hidden rows keep their space rather than being left out, so the type size and every line's position are identical on all the steps. Nothing moves or resizes as the slides advance, which is the whole point: it has to look like one screen being lit, not a new screen each click.
+
+A build of labelled rows starts on the **ladder** layout — the title parked on a colour panel while the rows step on the right, each ruled off and sharing the height evenly. It is the strongest shape for this, because the title never moves and the eye has a fixed row to come back to. The centred layout is skipped while a screen is being built: it has no row structure to anchor a highlight, and a dimmed centred list reads as a fault rather than a choice. Regenerate cycles the other five. On Orange / Violet, where the accent sits too close to its own background to stand out, the lit row separates by contrast instead and the others dim harder.
+
+In the PowerPoint file the steps stay editable like any other illustration screen, each one carrying only the rows that are showing.
+
+The steps of a build move as a block. Dragging any one of them carries the whole set, in order; dropping something onto a build lands it before the first step or after the last, never between two of them; and dragging a step onto its own block does nothing, because there is nowhere inside a block to drop. A screen with no build is a block of one and moves exactly as it always did.
+
+A screen with no build set behaves exactly as it always did, down to the markup.
 
 ### Tidy notes
 
