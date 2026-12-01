@@ -7,7 +7,7 @@ Self-serve web tool: upload a sermon doc (.docx, .pdf, .odt, .rtf, .html, .txt/.
 - `docs/DESIGN_HANDOFF.md` – full design spec and behaviour notes.
 - `assets/` – ray mark PNGs.
 
-Libraries (html-to-image, JSZip, pdf.js) load from a CDN at runtime.
+Libraries: html-to-image, JSZip and PptxGenJS are inlined in `index.html`, so both downloads (the PNG zip and the PowerPoint file) work with no network at all. pdf.js still loads from a CDN when it is needed, which is only for reading a PDF upload or the embedded preview inside an older `.pages` file. The readable source still points at the CDN for all of them; the bundle is what ships.
 
 Note: `index.html` embeds licensed Futures Church brand fonts. Keep this repository private.
 
