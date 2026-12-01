@@ -1,6 +1,6 @@
 # Sermon Slides – Futures Church Scripture Screens
 
-Self-serve web tool: upload a sermon doc (.docx, .pdf, .odt, .rtf, .html, .txt/.md), extract every scripture line, split long passages, highlight the words that were bold, and download numbered PNG projection screens as a zip.
+Self-serve web tool: upload a sermon doc (.docx, .pdf, .odt, .rtf, .html, .txt/.md, and .pages where readable — see below), extract every scripture line, split long passages, highlight the words that were bold, and download numbered PNG projection screens as a zip.
 
 - `index.html` – the working single-file app (fonts and assets inlined). Open it in a browser or host it as a static site.
 - `source/Scripture Screens Template.dc.html` – readable source (parsing, splitting, sizing, export logic in the `Component` class at the bottom).
@@ -26,3 +26,13 @@ What it handles: bullets, numbers and markdown; ALL CAPS; emoji, hashtags, URLs,
 A bare `1:30` with no am or pm is left exactly as pasted, because which one it means is not in the paste.
 
 Ported from the Futures Graphic Builder, whose wild card reads notes the same way. Keep the two in step.
+
+## Apple Pages (.pages)
+
+A `.pages` file is a zip, and the tool opens it and reads whatever text is actually in there:
+
+1. **Pages '09 and earlier** store the document as `index.xml`. The tool parses it directly, including bold and underline, so these files behave like a .docx.
+2. **Any version saved with a preview** carries `QuickLook/Preview.pdf`. The tool pulls that PDF out of the zip and reads it with the same pdf.js path as a normal PDF upload. Bold survives only where the embedded fonts are named as bold.
+3. **Everything else** — which is most files from Pages 5 (2013) onward — keeps its text in Apple's IWA format: Snappy-compressed protobuf with no public specification and no browser-ready parser. The tool can't read it and says so, pointing the user at **File > Export To > Word**.
+
+So .pages is accepted, not guaranteed. The message on an unreadable file names the fix rather than just refusing the upload.

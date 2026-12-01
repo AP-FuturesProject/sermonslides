@@ -427,7 +427,7 @@ class Component extends DCLogic {
       else if (ext === 'odt') text = await this.readOdt(f);
       else if (ext === 'rtf') text = this.readRtf(await f.text());
       else if (ext === 'html' || ext === 'htm') text = this.readHtml(await f.text());
-      else if (ext === 'pages') throw new Error('Pages files can’t be read in the browser. In Pages, choose File › Export To › Word, then upload the .docx.');
+      else if (ext === 'pages') text = await this.readPages(f);
       else if (ext === 'doc') throw new Error('Old .doc files aren’t supported. Re-save as .docx and upload again.');
       else if (ext === 'txt' || ext === 'md' || ext === 'text') { text = await f.text(); if (/[\u0000\uFFFD]/.test(text.slice(0, 4000))) throw new Error('That file doesn’t look like plain text. Save it as .txt or .docx and try again.'); }
       else throw new Error('That file type isn’t supported' + (ext ? ' (.' + ext + ')' : '') + '. Upload a Word (.docx), PDF, .odt, .rtf, .html or text file.');
@@ -439,6 +439,15 @@ class Component extends DCLogic {
       (this.state.images || []).forEach(u => URL.revokeObjectURL(u));
       this.setState({ text, title, images: fin.urls, overrides: {}, emph: {}, cond: {}, extras: [], order: null, error: '', uploaded: true });
     } catch (err) { this.setState({ error: /›|Re-save|supported|too big|plain text/.test(err.message) ? err.message : 'Could not read that file: ' + err.message }); }
+  }
+  async zipNames(file) {
+    if (this._zf !== file) { this._zf = file; this._zb = new Uint8Array(await file.arrayBuffer()); }
+    const buf = this._zb, dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('file looks damaged.');
+    let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true), out = [];
+    for (let i = 0; i < n; i++) { const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true); out.push(new TextDecoder().decode(buf.slice(p + 46, p + 46 + nl))); p += 46 + nl + el + cl; }
+    return out;
   }
   async unzip(file, want, bin) {
     if (this._zf !== file) { this._zf = file; this._zb = new Uint8Array(await file.arrayBuffer()); }
@@ -501,6 +510,49 @@ class Component extends DCLogic {
       const t = walk(p, bold.has(p.getAttribute('text:style-name'))).replace(/\*\*\*\*/g, '').trim(); if (t) lines.push(t);
       for (const im of p.getElementsByTagName('draw:image')) { const href = im.getAttribute('xlink:href'); if (!href || /^(https?:|data:)/i.test(href)) continue; try { const mk = this.addImg(await this.unzip(file, href.replace(/^\.\//, ''), true)); if (mk) lines.push(mk); } catch (e) {} }
     }
+    return lines.join('\n');
+  }
+  async readPages(file) {
+    const advise = 'In Pages, choose File › Export To › Word, then upload the .docx.';
+    let names;
+    try { names = await this.zipNames(file); } catch (e) { throw new Error('That Pages file could not be opened. ' + advise); }
+    const find = re => names.find(n => re.test(n));
+    let fromXml = '';
+    const xmlName = find(/^(.*\/)?index\.xml(\.gz)?$/i);
+    if (xmlName) {
+      let xml;
+      try {
+        if (/\.gz$/i.test(xmlName)) { const gz = await this.unzip(file, xmlName, true); xml = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+        else xml = await this.unzip(file, xmlName);
+        fromXml = this.readPagesXml(xml).trim();
+      } catch (e) {}
+    }
+    if (fromXml.length >= 200) return fromXml;
+    const pdfName = find(/^QuickLook\/Preview\.pdf$/i) || find(/(^|\/)Preview\.pdf$/i) || find(/\.pdf$/i);
+    let pdfErr = null;
+    if (pdfName) {
+      try { const t = (await this.readPdf(new Blob([await this.unzip(file, pdfName, true)]))).trim(); if (t.length > fromXml.length) return t; } catch (e) { pdfErr = e; }
+    }
+    if (fromXml) return fromXml;
+    if (pdfErr) throw pdfErr;
+    throw new Error('This Pages file keeps its text in Apple’s own format, which a browser can’t read. ' + advise);
+  }
+  readPagesXml(xml) {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const bold = new Set(), on = el => { if (!el) return false; const num = [...el.children].find(c => /:number$/i.test(c.nodeName)); return !!num && (num.getAttribute('sfa:number') || '') !== '0' || [...el.children].some(c => !/:null$/i.test(c.nodeName) && !/:number$/i.test(c.nodeName)); };
+    for (const st of doc.getElementsByTagName('*')) {
+      if (!/:(characterstyle|paragraphstyle)$/i.test(st.nodeName)) continue;
+      const pm = [...st.children].find(c => /:property-map$/i.test(c.nodeName)); if (!pm) continue;
+      const b = [...pm.children].find(c => /:bold$/i.test(c.nodeName)), u = [...pm.children].find(c => /:underline$/i.test(c.nodeName));
+      if (!on(b) && !on(u)) continue;
+      for (const a of ['sfa:ID', 'sf:ident', 'sf:name']) { const v = st.getAttribute(a); if (v) bold.add(v); }
+    }
+    const skip = /:(ghost-text|footnote-mark|annotation|comment|bookmark|insertion-point)$/i, brk = /:(br|crbr|lnbr|linebreak|tab|pgbr|sectionbr|layoutbr|container-hint)$/i;
+    const walk = (node, b) => { let s = ''; for (const c of node.childNodes) { if (c.nodeType === 3) s += b && c.textContent.trim() ? `**${c.textContent}**` : c.textContent; else if (c.nodeType !== 1) continue; else if (skip.test(c.nodeName)) continue; else if (brk.test(c.nodeName)) s += ' '; else s += walk(c, b || bold.has(c.getAttribute('sf:style'))); } return s; };
+    const bodies = [...doc.getElementsByTagName('*')].filter(e => /:text-storage$/i.test(e.nodeName));
+    const body = bodies.find(e => e.getAttribute('sf:kind') === 'body') || bodies[0]; if (!body) return '';
+    const lines = [];
+    for (const p of body.getElementsByTagName('*')) { if (!/:p$/i.test(p.nodeName)) continue; const t = walk(p, bold.has(p.getAttribute('sf:style'))).replace(/\*\*\*\*/g, '').replace(/\s+/g, ' ').trim(); if (t) lines.push(t); }
     return lines.join('\n');
   }
   readHtml(src, imgs = true) {
