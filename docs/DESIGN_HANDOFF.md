@@ -16,18 +16,14 @@ Background `#f2f0ea`. Font: Gal Gothic (UI/sans) + Rhymes Display (display serif
 
 **Header** — white, `padding: 36px 40px 28px`, `border-bottom: 1px solid #000`, flex space-between, wraps.
 - Left: eyebrow row (ray mark 18px + "FUTURES CHURCH", Gal Gothic 13px, tracking 0.22em, uppercase); H1 "Scripture SCREENS" — "Scripture" Rhymes Display 200 48px, "SCREENS" Gal Gothic 300 uppercase.
+- Under the H1: **Before you START** tab — a pill button (1px black border, radius 999px, `box-shadow: 0 2px 0 #000`; white, `#ffff5f` while open or hovered) reading "Before you" in Rhymes Display 300 20px with "START" in Gal Gothic 15px uppercase `#5d1fec`, and a 26px circled chevron that rotates -90° → 0° (160ms ease-out). Collapsed by default; pressing it opens a 640px-max panel beneath (`#f2f0ea`, 1px black, radius 14px, `0 2px 0 #000`, 18/20px padding, 14px/1.45 #333) holding the tips: references, long verses split for you, bold/underline emphasis, `*SCREEN` and Step 4, Restyle, drag to reorder, use a computer or tablet. While it is open the header's right-hand controls align to the top of the header instead of the bottom.
 - Right: summary text ("8 screens from 7 passages", 14px #555); **Shuffle colours**, **Traditional colours** and **Seasonal colours** (secondary pill buttons); when a seasonal chart is loaded, a violet chip after them names it with a `×` to clear it; **split download button** — one pill, `border:1px solid #000`, left segment yellow `#ffff5f` "STEP 3" (Gal Gothic 13px, tracking 0.2em, nowrap), right segment black with white "Download screens" (15px). Disabled → opacity 0.5; while exporting label reads "Exporting n/N…".
 - Error banner below header: `#ffff5f` background, 15px text.
 
 **Main** — flex wrap, `gap 40px`, `padding 32px 40px 64px`.
 
 **Left panel (aside)** — `flex: 1 1 300px; max-width: 440px`, white card, `padding 28px`, `border: 1px solid #000`, `border-radius 14px`, `box-shadow: 0 2px 0 #000`, column gap 20px. In order:
-1. **Before you START** — heading Rhymes Display 300 28px with "START" in Gal Gothic uppercase `#5d1fec`. Tips (14px/1.5, #333):
-   - "Each verse needs its reference, like John 15:5 — at the start or end of the verse, or on its own line just above or just below it."
-   - "Long verses are split across screens for you."
-   - "If you have something you would like as a screen that isn't a scripture, add the word *SCREEN to it."
-   - **See example** button (secondary, small) → opens example modal.
-   Block ends with `border-bottom: 1px solid #000; padding-bottom: 24px`.
+1. *(The **Before you START** tips are no longer here — they sit in the header, under the H1, as a collapsible tab. See **Header** above.)*
 2. **Screen size** — label (Gal Gothic 13px uppercase), stacked option list in a 1px black bordered, 12px-radius box. Each row: note (STANDARD / SOUTH / CITY, 11px tracked, violet; yellow when selected) left, size label (14px) right. Selected row: black bg, white text. Options: 1920×1080 (default), 3264×960 (South), 3072×960 (City).
 3. **Message title on screens** — label + toggle switch (44×26, knob 22px; on `#5d1fec`, off `#d9d6cc`; 150–180ms ease-out) + text input (bg `#f2f0ea`, 1px rgba(0,0,0,.2), radius 10px). Off by default.
 4. **STEP 1** eyebrow (violet) + **upload panel**: full-width button, black bg (violet while dragging), `2px dashed` border rgba(255,255,255,.5) (yellow while dragging), radius 14px, padding 32px 28px. Content: "Upload your SERMON DOC here" (Rhymes 200 44px; "SERMON DOC" Gal Gothic uppercase yellow), "Click to choose a file, or drop it anywhere on this page." (15px), "Word, PDF or text files" (12px tracked uppercase). **Pulses** (`fcPulse`: violet box-shadow ring 0→18px + scale 1→1.015, 2s ease-out infinite) until the first upload. Hover opacity .92, active scale .98.
