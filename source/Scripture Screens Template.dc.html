@@ -332,6 +332,7 @@ class Component extends DCLogic {
   };
   static CYCLE = ['Violet / Lemon', 'Orange / Violet', 'Ink / Lemon', 'Sky Blue / Violet', 'Ginger / Lemon', 'Lemon / Violet', 'Ink / Pink', 'Judge Gray / Lemon', 'Pink / Lemon', 'Ink / Orange', 'Brown / Lemon', 'Ink / Sky Blue'];
   static SEASON_KEY = 'fcSeasonalPalettes';
+  static TIPS_KEY = 'fcTipsSeen';
   static SWATCH_MERGE = 38;
   static FLAT_PLATEAU = 0.15;
   static NAMED = [['Black', '#000000'], ['Ink', '#141414'], ['Charcoal', '#3a3a3a'], ['Slate', '#5c6672'], ['Grey', '#8a8a8a'], ['Silver', '#c9c9c9'], ['White', '#ffffff'], ['Cream', '#f4ead8'], ['Sand', '#e3d2ab'], ['Gold', '#d4a017'], ['Amber', '#f5a623'], ['Orange', '#ff8432'], ['Ginger', '#c45236'], ['Terracotta', '#b4573a'], ['Brown', '#765020'], ['Olive', '#6b6b2f'], ['Moss', '#4a6b3a'], ['Green', '#1f7a3d'], ['Holly', '#0f5132'], ['Emerald', '#0f9b6c'], ['Teal', '#11867f'], ['Sky', '#62b4ff'], ['Blue', '#1f6feb'], ['Navy', '#10224f'], ['Violet', '#5d1fec'], ['Purple', '#7b3fa0'], ['Plum', '#5c2846'], ['Magenta', '#c2185b'], ['Pink', '#e444b9'], ['Rose', '#e8738f'], ['Red', '#d8232a'], ['Crimson', '#9b1b30'], ['Scarlet', '#ef3e36'], ['Lemon', '#ffff5f'], ['Lime', '#9fd356']];
@@ -373,7 +374,7 @@ class Component extends DCLogic {
   state = { tips: false, title: '', showTitle: false, size: 'std', gridW: 0, text: Component.PLACEHOLDER, overrides: {}, images: [], order: null, open: { 2: false, 3: false, 4: false }, scale: 0.24, exporting: null, error: '', drag: false, extras: [], ax: { notes: '', err: '', msg: '', undo: null, attempt: 0, where: 'after', target: '', seqOn: false, seqMode: 'highlight', step: 0 } };
   nodes = {}; refFns = {}; pairFns = {}; selFns = {};
 
-  componentDidMount() { this.paintHl(); this.restoreSeason(); document.addEventListener('pointerdown', this.dragDown, true); document.addEventListener('click', this.clickGuard, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.axEl) this.fitScreen(this.axEl); Object.values(this._exEls || {}).forEach(el => el.isConnected && this.fitScreen(el)); }); window.addEventListener('keydown', this.onKey); window.addEventListener('dragenter', this.onWinDragEnter, true); window.addEventListener('dragover', this.onWinDragOver, true); window.addEventListener('drop', this.onWinDrop, true); window.addEventListener('dragend', this.dragOff, true); this.checkFit(); this._pulseT = setTimeout(() => this.setState({ pulse: true }), 30000); }
+  componentDidMount() { this.paintHl(); this.restoreSeason(); this.firstVisitTips(); document.addEventListener('pointerdown', this.dragDown, true); document.addEventListener('click', this.clickGuard, true); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this.axEl) this.fitScreen(this.axEl); Object.values(this._exEls || {}).forEach(el => el.isConnected && this.fitScreen(el)); }); window.addEventListener('keydown', this.onKey); window.addEventListener('dragenter', this.onWinDragEnter, true); window.addEventListener('dragover', this.onWinDragOver, true); window.addEventListener('drop', this.onWinDrop, true); window.addEventListener('dragend', this.dragOff, true); this.checkFit(); this._pulseT = setTimeout(() => this.setState({ pulse: true }), 30000); }
   componentDidUpdate() { this.paintHl(); (this.slides || []).forEach(s => { if (s.isText) { this.paintVerse(s.key); this.paintRefEl(s.key); } }); this.reselectVerse(); this.checkFit(); this.syncAx(); this.syncZoom(); Object.keys(this._exEls || {}).forEach(id => this.paintExtra(id)); Object.keys(this._stEls || {}).forEach(k => this.paintStyled(k)); }
   checkFit() {
     clearTimeout(this._fitT);
@@ -1218,6 +1219,13 @@ class Component extends DCLogic {
     if (el._paintKey === key) return;
     el.innerHTML = notes ? this.renderExtra(this.parseNotes(notes), attempt, D, pair, seq, step) : '';
     el._paintKey = key; this.fitScreen(el);
+  }
+  firstVisitTips() {
+    try {
+      if (window.localStorage.getItem(Component.TIPS_KEY)) return;
+      window.localStorage.setItem(Component.TIPS_KEY, '1');
+    } catch (e) { return; }
+    this.setState({ tips: true });
   }
   openTips = () => this.setState({ tips: true });
   closeTips = () => this.setState({ tips: false });
