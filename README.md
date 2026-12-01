@@ -29,10 +29,12 @@ Ported from the Futures Graphic Builder, whose wild card reads notes the same wa
 
 ## Apple Pages (.pages)
 
-A `.pages` file is a zip, and the tool opens it and reads whatever text is actually in there:
+A `.pages` file is a zip, and the tool opens it and reads whatever text is in there. Three shapes, in the order they are tried:
 
-1. **Pages '09 and earlier** store the document as `index.xml`. The tool parses it directly, including bold and underline, so these files behave like a .docx.
-2. **Any version saved with a preview** carries `QuickLook/Preview.pdf`. The tool pulls that PDF out of the zip and reads it with the same pdf.js path as a normal PDF upload. Bold survives only where the embedded fonts are named as bold.
-3. **Everything else** — which is most files from Pages 5 (2013) onward — keeps its text in Apple's IWA format: Snappy-compressed protobuf with no public specification and no browser-ready parser. The tool can't read it and says so, pointing the user at **File > Export To > Word**.
+1. **Pages 5 (2013) onward** keep the document in `Index/*.iwa`: Snappy-compressed protobuf with no public specification. The tool decompresses the IWA stream, walks the archives, and reads the body text out of the text-storage archive along with its character-style run table. **Bold and underline survive** — each run points at a character style, and a style counts as emphasis if it carries the bold flag or names a bold font face. No library, no API, nothing sent anywhere; same as every other reader here.
+2. **Pages '09 and earlier** store the document as `index.xml`. That is parsed directly, bold and underline included.
+3. **Any version saved with a preview** carries `QuickLook/Preview.pdf`. If neither of the above yields text, the PDF is pulled out of the zip and read with the same pdf.js path as a normal PDF upload.
 
-So .pages is accepted, not guaranteed. The message on an unreadable file names the fix rather than just refusing the upload.
+If none of those produce text, the message still names the fix: **File > Export To > Word**.
+
+Images inside a `.pages` file are not extracted (the `Data/` entries are left alone). Everything else — scripture detection, splitting, emphasis, export — behaves exactly as it does for a `.docx`.
