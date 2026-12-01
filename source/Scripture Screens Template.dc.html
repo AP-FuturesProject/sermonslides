@@ -118,7 +118,7 @@
             <sc-if value="{{ axSeqOff }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px; line-height:1.45; color:#555;">One screen per line, so you can reveal your points one at a time as you preach.</span></sc-if>
           </sc-if>
           <div style="display:flex; flex-direction:column; gap:8px;">
-            <span style="font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.22em; text-transform:uppercase; color:#000;">Add to slides</span>
+            <span style="font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.22em; text-transform:uppercase; color:#000;">Insert this screen</span>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <select value="{{ axWhere }}" onChange="{{ axOnWhere }}" aria-label="Before or after" style="flex:none; padding:8px 10px; border:1px solid rgba(0,0,0,0.2); border-radius:8px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px;"><option value="before">Before</option><option value="after">After</option></select>
               <select value="{{ axTarget }}" onChange="{{ axOnTarget }}" aria-label="Slide" style="flex:1 1 140px; min-width:0; padding:8px 10px; border:1px solid rgba(0,0,0,0.2); border-radius:8px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px;"><sc-for list="{{ axTargets }}" as="o"><option value="{{ o.v }}">{{ o.label }}</option></sc-for></select>
