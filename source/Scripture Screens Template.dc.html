@@ -154,15 +154,15 @@
     </section>
   </main>
   <sc-if value="{{ seasonOpen }}" hint-placeholder-val="{{ false }}">
-    <div onClick="{{ closeSeason }}" style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.6); display:flex; align-items:flex-start; justify-content:center; padding:48px 20px; overflow:auto; box-sizing:border-box;">
-      <div onClick="{{ stop }}" style="width:100%; max-width:880px; background:#fff; border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 28px; border-bottom:1px solid #000;">
-          <div style="font-family:var(--font-display); font-weight:300; font-size:28px; line-height:1.1;">Match <span style="font-family:var(--font-grotesque); text-transform:uppercase; color:#5d1fec;">my preach</span></div>
+    <div onClick="{{ closeSeason }}" style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:24px 20px; overflow:hidden; box-sizing:border-box;">
+      <div onClick="{{ stop }}" style="width:100%; max-width:880px; max-height:100%; min-height:0; background:#fff; border-radius:14px; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px; border-bottom:1px solid #000;">
+          <div style="font-family:var(--font-display); font-weight:300; font-size:22px; line-height:1.1;">Match <span style="font-family:var(--font-grotesque); text-transform:uppercase; color:#5d1fec;">my preach</span></div>
           <button onClick="{{ closeSeason }}" aria-label="Close" style="border:none; background:none; font-family:var(--font-grotesque); font-size:13px; letter-spacing:0.18em; text-transform:uppercase; cursor:pointer; color:#000; padding:8px;">Close</button>
         </div>
-        <div style="padding:24px 28px; background:#f2f0ea; display:flex; flex-direction:column; gap:20px;">
-          <button onClick="{{ pickChart }}" onDragOver="{{ chartOver }}" onDragLeave="{{ chartLeave }}" onDrop="{{ chartDrop }}" style="display:flex; flex-direction:column; align-items:center; gap:8px; padding:34px 24px; border:2px dashed {{ chartBorder }}; border-radius:14px; background:{{ chartBg }}; color:{{ chartFg }}; cursor:pointer; text-align:center; transition:background 150ms ease-out;">
-            <span style="font-family:var(--font-display); font-weight:300; font-size:26px; line-height:1.1;">Drop in your preach screen</span>
+        <div style="flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:16px 24px; background:#f2f0ea; display:flex; flex-direction:column; gap:14px;">
+          <button onClick="{{ pickChart }}" onDragOver="{{ chartOver }}" onDragLeave="{{ chartLeave }}" onDrop="{{ chartDrop }}" style="display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px 20px; border:2px dashed {{ chartBorder }}; border-radius:14px; background:{{ chartBg }}; color:{{ chartFg }}; cursor:pointer; text-align:center; transition:background 150ms ease-out;">
+            <span style="font-family:var(--font-display); font-weight:300; font-size:20px; line-height:1.15;">Drop in your preach screen</span>
             <span style="font-family:var(--font-sans); font-size:14px; opacity:0.8;">or click to choose it — your series graphic or title slide (.png, .jpg, .webp or .pdf). It picks the colours out of it and sets your screens to match.</span>
           </button>
           <sc-if value="{{ hasBusy }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-family:var(--font-sans); font-size:14px; color:#5d1fec;">{{ seasonBusy }}</div></sc-if>
@@ -223,7 +223,7 @@
             </div>
           </sc-if>
         </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:18px 28px; border-top:1px solid #000; background:#fff;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:12px 24px; border-top:1px solid #000; background:#fff; flex:none;">
           <span style="font-family:var(--font-sans); font-size:13px; color:#555;">{{ seasonFoot }}</span>
           <div style="display:flex; align-items:center; gap:10px;">
             <sc-if value="{{ canForget }}" hint-placeholder-val="{{ false }}"><button onClick="{{ forgetSeason }}" style="padding:10px 18px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="background:#ffff5f;">Forget this chart</button></sc-if>
