@@ -85,10 +85,10 @@
         <span style="font-size:14px; line-height:1.5; color:#333;">Use this tool if you would like to make a basic information screen to insert into your sermon.</span>
         <button onClick="{{ openIllus }}" style="align-self:flex-start; padding:6px 14px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:12px; cursor:pointer; transition:opacity 150ms ease-out, transform 150ms ease-out;" style-hover="opacity:0.88;" style-active="transform:scale(0.97);">See example</button>
         <sc-if value="{{ axReady }}" hint-placeholder-val="{{ false }}"><div ref="{{ axBoxRef }}" onClick="{{ openZoomAx }}" title="Click to enlarge" style="position:relative; aspect-ratio:{{ aspect }}; overflow:hidden; border-radius:6px; border:1px solid rgba(0,0,0,0.2); background:#000; cursor:zoom-in;" style-hover="outline:3px solid #5d1fec; outline-offset:2px;"><div ref="{{ axRef }}" style="position:absolute; left:0; top:0; width:{{ dW }}px; height:{{ dH }}px; transform:scale({{ axScale }}); transform-origin:0 0; overflow:hidden;"></div></div></sc-if>
-        <textarea value="{{ axNotes }}" onChange="{{ axOnNotes }}" placeholder="Paste one set of information per slide here, from anywhere, then press Tidy notes to put it into shape." spellcheck="true" lang="en-AU" style="width:100%; box-sizing:border-box; min-height:160px; resize:vertical; padding:16px; border:1px solid rgba(0,0,0,0.2); border-radius:12px; font-family:var(--font-sans); font-size:15px; line-height:1.5; color:#000; background:#f2f0ea; outline:none;"></textarea>
+        <textarea ref="{{ axTaRef }}" value="{{ axNotes }}" onChange="{{ axOnNotes }}" placeholder="Paste one set of information per slide here, from anywhere, then press Tidy notes to put it into shape." spellcheck="true" lang="en-AU" style="width:100%; box-sizing:border-box; min-height:160px; resize:vertical; padding:16px; border:1px solid rgba(0,0,0,0.2); border-radius:12px; font-family:var(--font-sans); font-size:15px; line-height:1.5; color:#000; background:#f2f0ea; outline:none;"></textarea>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <button onClick="{{ axTidy }}" title="Reshape the paste into a title and rows without changing the words" style="{{ axTidyStyle }}" style-hover="background:#000; color:#fff; border-color:#000;">{{ axTidyLabel }}</button>
-          <sc-if value="{{ axReady }}" hint-placeholder-val="{{ false }}"><button onClick="{{ axRegen }}" style="flex:none; padding:8px 14px; border:1px solid #000; border-radius:999px; background:#000; color:#fff; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="opacity:0.88;">Regenerate</button><button onClick="{{ axClear }}" aria-label="Clear notes" title="Clear notes" style="flex:none; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:1px solid #000; border-radius:999px; background:#fff; color:#000; cursor:pointer;" style-hover="background:#f2f0ea;"><svg width="12" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></button></sc-if>
+          <sc-if value="{{ axReady }}" hint-placeholder-val="{{ false }}"><button onClick="{{ axToggleBold }}" title="Click a word, or select a few, then press this to paint them in the screen's accent colour. Press it again to undo." style="flex:none; padding:8px 14px; border:1px solid #000; border-radius:999px; background:#fff; color:#000; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="background:#f2f0ea;">Highlight words</button><button onClick="{{ axRegen }}" style="flex:none; padding:8px 14px; border:1px solid #000; border-radius:999px; background:#000; color:#fff; font-family:var(--font-sans); font-size:14px; cursor:pointer;" style-hover="opacity:0.88;">Regenerate</button><button onClick="{{ axClear }}" aria-label="Clear notes" title="Clear notes" style="flex:none; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:1px solid #000; border-radius:999px; background:#fff; color:#000; cursor:pointer;" style-hover="background:#f2f0ea;"><svg width="12" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg></button></sc-if>
         </div>
         <sc-if value="{{ axMsg }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size:14px; color:#5d1fec;">{{ axMsg }}</div></sc-if>
         <sc-if value="{{ axErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 14px; border:1px solid #000; border-radius:10px; background:#ffff5f; font-size:14px; line-height:1.4;">{{ axErr }}</div></sc-if>
@@ -285,7 +285,7 @@
         <div style="padding:24px 28px; background:#f2f0ea;">
           <img src="assets/illustration-example.jpg" alt="Example illustration screen" draggable="false" style="display:block; width:100%; aspect-ratio:16 / 9; border-radius:6px; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; pointer-events:none;">
         </div>
-        <div style="padding:20px 28px 26px; font-size:14px; line-height:1.5; color:#333;">An illustration screen is a basic information screen you insert into your sermon, such as a list, an agenda or a set of details.</div>
+        <div style="padding:20px 28px 26px; font-size:14px; line-height:1.5; color:#333;">An illustration screen is a basic information screen you insert into your sermon, such as a list, an agenda or a set of details. Write whole sentences on their own lines and you get them set one under the other at the same size, which is the shape for a statement like "Yesterday he did. Today he is." Select a word and press Highlight words, or Ctrl/Cmd + B, to paint it in the accent colour.</div>
       </div>
     </div>
   </sc-if>
@@ -1477,7 +1477,13 @@ class Component extends DCLogic {
   };
   // One line, stripped of the bullet, number or markdown it was pasted with.
   // Shared with tidyNotes so the two cannot drift apart.
-  axStrip(s) { return this.clean(s).replace(/\*\*/g, '').replace(/^\s*(?:#{1,6}\s+|[•●▪◦‣·○■□➢➤►]\s*|[-–—*]\s+|\d{1,2}[.)]\s+)/, '').replace(/\s+/g, ' ').trim(); }
+  //
+  // ** ** is the one piece of markup kept rather than dropped. It is already
+  // how Step 3 marks the words that stand out on a scripture screen, so it is
+  // the mark a volunteer has met before, and renderExtra paints what it wraps
+  // in the pairing's accent. Dropping it here is what made emphasis on an
+  // illustration screen impossible: the marker never reached the renderer.
+  axStrip(s) { return this.clean(s).replace(/^\s*(?:#{1,6}\s+|[•●▪◦‣·○■□➢➤►]\s*|[-–—*]\s+|\d{1,2}[.)]\s+)/, '').replace(/\s+/g, ' ').trim(); }
   parseNotes(text) {
     const lines = String(text || '').split(/\n+/).map(l => this.axStrip(l)).filter(Boolean);
     if (!lines.length) return null;
@@ -1501,7 +1507,22 @@ class Component extends DCLogic {
     const lum = hex => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255; };
     const ink = hex => lum(hex) > 0.6 ? '#000' : '#fff', rgba = (hex, a) => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return 'rgba(' + v.join(',') + ',' + a + ')'; };
     const lc = Math.abs(lum(accent) - lum(bg)) < 0.35 ? text : accent, titleColor = bg === '#000' ? accent : text, pad = Math.round(110 * k), side = D.wide ? Math.round(D.W * 0.12) : Math.round(150 * k);
-    const title = m.title, rows = m.rows, tsz = title.length <= 18 ? 210 : title.length <= 32 ? 170 : title.length <= 55 ? 135 : title.length <= 90 ? 108 : 88;
+    // **words** out of the notes paint in the pairing's accent, the same
+    // marker Step 3 writes on a scripture screen and the same colour it gives
+    // them there. The colour is passed in rather than read off lc, because a
+    // row a build has dimmed has to dim its emphasis with it, and a line set
+    // on an accent panel cannot emphasise in the colour it is sitting on.
+    // The span carries no data-pt: the exporter reads the computed style of
+    // every child of a text leaf already, so it comes out of PowerPoint as its
+    // own coloured run, and tagging it would export the words a second time.
+    const emTitle = titleColor === accent ? text : lc, emAcc = Math.abs(lum(bg) - lum(accent)) >= 0.3 ? bg : ink(accent);
+    const em = (s, c) => esc(s).replace(/\*\*([^*]+?)\*\*/g, '<span style="color:' + (c || lc) + ';">$1</span>').replace(/\*\*/g, '');
+    const nx = s => esc(s).replace(/\*\*/g, '');
+    // Every length below is measured with the markers taken out: ** ** is
+    // four characters that never reach the screen, and counting them shrank a
+    // line for carrying emphasis.
+    const bare = s => String(s).replace(/\*\*/g, ''), title = m.title, rows = m.rows, tl = bare(title).length;
+    const tsz = tl <= 18 ? 210 : tl <= 32 ? 170 : tl <= 55 ? 135 : tl <= 90 ? 108 : 88;
     // Row state. 'on' means untouched. A hidden row keeps its space so the
     // fit scale and every line's position are identical across the steps —
     // nothing may move or resize as the preacher advances. Orange / Violet is
@@ -1514,39 +1535,65 @@ class Component extends DCLogic {
     // A solid accent block cannot dim its text and stay readable from the back
     // row, so an inactive block fades the block itself instead.
     const blockCss = i => { const s = st(i); return s === 'off' ? 'visibility:hidden;' : s === 'dim' ? 'background:' + rgba(accent, 0.22) + ';color:' + dimC + ';' : ''; };
-    const labB = (i, c) => st(i) === 'dim' ? dimC : c;
-    const lab = (t, c) => '<div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + c + ';margin-bottom:' + px(6) + ';">' + esc(t) + '</div>';
-    const rowStack = (c, size) => rows.map((r, i) => '<div style="margin-bottom:' + px(26) + ';' + rowCss(i) + '">' + (r.label ? lab(r.label, labC(i, c)) : '') + '<div data-pt="1" style="font-size:' + fs(size) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('');
+    const labB = (i, c) => st(i) === 'dim' ? dimC : c, emC = i => st(i) === 'dim' ? dimC : lc;
+    const lab = (t, c) => '<div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + c + ';margin-bottom:' + px(6) + ';">' + nx(t) + '</div>';
+    const rowStack = (c, size) => rows.map((r, i) => '<div style="margin-bottom:' + px(26) + ';' + rowCss(i) + '">' + (r.label ? lab(r.label, labC(i, c)) : '') + '<div data-pt="1" style="font-size:' + fs(size) + ';line-height:1.15;">' + em(r.text, emC(i)) + '</div></div>').join('');
     const logo = (white, left, bottom) => '<img src="' + this.rayUrl(white) + '" alt="" style="position:absolute;left:' + left + ';bottom:' + bottom + ';width:' + px(62) + ';height:' + px(64) + ';">';
     const root = (inner, pads) => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:flex;flex-direction:column;padding:' + (pads || (pad + 'px ' + side + 'px ' + (pad + Math.round(110 * k)) + 'px')) + ';">' + inner + '</div>';
-    const h1 = (size, c, extra) => '<h1 data-pt="1" style="margin:0;font-weight:300;font-size:' + fs(size) + ';line-height:1.04;color:' + c + ';' + (extra || '') + '">' + esc(title) + '</h1>';
+    const h1 = (size, c, extra, ec) => '<h1 data-pt="1" style="margin:0;font-weight:300;font-size:' + fs(size) + ';line-height:1.04;color:' + c + ';' + (extra || '') + '">' + em(title, ec || emTitle) + '</h1>';
     const white = text === '#fff';
     const L = [
       () => root('<div style="margin:auto 0;">' + h1(tsz, titleColor, 'margin-bottom:' + px(48) + ';') + rowStack(lc, 64) + '</div>' + logo(white, side + 'px', pad + 'px')),
       () => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:grid;grid-template-columns:46% 54%;">' +
-        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.72), ink(accent)) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
+        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.72), ink(accent), '', emAcc) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
         '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;"><div style="margin:auto 0;">' + rowStack(lc, 64) + '</div></div></div>',
-      () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(40) + ';') + '<div>' + rows.map((r, i) => '<div data-pb="1" style="display:grid;grid-template-columns:30% 1fr;gap:' + px(40) + ';padding:' + px(22) + ' 0;border-top:2px solid ' + rgba(text, 0.35) + ';' + rowCss(i) + '"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</div><div data-pt="1" style="font-size:' + fs(64) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px')),
-      () => root('<div style="margin:auto 0;text-align:center;">' + h1(tsz, titleColor) + '<div data-ps="1" style="width:' + px(140) + ';height:' + px(8) + ';background:' + lc + ';margin:' + px(44) + ' auto;"></div>' + rows.map((r, i) => '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.2;margin-bottom:' + px(14) + ';' + rowCss(i) + '">' + (r.label ? '<span style="font-family:var(--font-grotesque);font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</span> ' : '') + esc(r.text) + '</div>').join('') + '</div>' + logo(white, 'calc(50% - ' + px(31) + ')', pad + 'px')),
+      () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(40) + ';') + '<div>' + rows.map((r, i) => '<div data-pb="1" style="display:grid;grid-template-columns:30% 1fr;gap:' + px(40) + ';padding:' + px(22) + ' 0;border-top:2px solid ' + rgba(text, 0.35) + ';' + rowCss(i) + '"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + nx(r.label) + '</div><div data-pt="1" style="font-size:' + fs(64) + ';line-height:1.15;">' + em(r.text, emC(i)) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px')),
+      () => root('<div style="margin:auto 0;text-align:center;">' + h1(tsz, titleColor) + '<div data-ps="1" style="width:' + px(140) + ';height:' + px(8) + ';background:' + lc + ';margin:' + px(44) + ' auto;"></div>' + rows.map((r, i) => '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.2;margin-bottom:' + px(14) + ';' + rowCss(i) + '">' + (r.label ? '<span style="font-family:var(--font-grotesque);font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + nx(r.label) + '</span> ' : '') + em(r.text, emC(i)) + '</div>').join('') + '</div>' + logo(white, 'calc(50% - ' + px(31) + ')', pad + 'px')),
       // The ladder: the title parked on a colour panel while the rows step on
       // the right, each ruled off and sharing the height evenly. The strongest
       // shape for a build, because the title never moves and the eye has a
       // fixed row to come back to.
       () => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:grid;grid-template-columns:34% 66%;">' +
-        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.62), ink(accent)) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
-        '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;">' + rows.map((r, i) => '<div data-pb="1" style="flex:1 1 0;display:grid;grid-template-columns:24% 1fr;align-items:center;gap:' + px(24) + ';' + (i ? 'border-top:1px solid ' + rgba(text, 0.18) + ';' : '') + rowCss(i) + '"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + esc(r.label) + '</div><div data-pt="1" style="font-size:' + fs(72) + ';line-height:1.08;">' + esc(r.text) + '</div></div>').join('') + '</div></div>',
-      () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(36) + ';') + '<div>' + rows.map((r, i) => '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + px(22) + ' ' + px(36) + ';margin-bottom:' + px(14) + ';' + blockCss(i) + '">' + (r.label ? lab(r.label, labB(i, ink(accent))) : '') + '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.15;">' + esc(r.text) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px'))
+        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.62), ink(accent), '', emAcc) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
+        '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;">' + rows.map((r, i) => '<div data-pb="1" style="flex:1 1 0;display:grid;grid-template-columns:24% 1fr;align-items:center;gap:' + px(24) + ';' + (i ? 'border-top:1px solid ' + rgba(text, 0.18) + ';' : '') + rowCss(i) + '"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + nx(r.label) + '</div><div data-pt="1" style="font-size:' + fs(72) + ';line-height:1.08;">' + em(r.text, emC(i)) + '</div></div>').join('') + '</div></div>',
+      () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(36) + ';') + '<div>' + rows.map((r, i) => '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + px(22) + ' ' + px(36) + ';margin-bottom:' + px(14) + ';' + blockCss(i) + '">' + (r.label ? lab(r.label, labB(i, ink(accent))) : '') + '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.15;">' + em(r.text, st(i) === 'dim' ? dimC : emAcc) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px')),
+      // Separated lines. The one layout that does not read line one as a
+      // title: every line is set at the same size, centred, one under the
+      // next, so "Yesterday he did. Today he is. Forever he will." lands as
+      // the three equal statements it is rather than a heading with two
+      // footnotes. Size comes off the longest line and fitScreen takes it
+      // down from there, so a fourth line costs the others nothing.
+      () => {
+        const ls = [{ label: '', text: title }].concat(rows);
+        const lw = ls.reduce((n, r) => Math.max(n, bare((r.label ? r.label + ' ' : '') + r.text).length), 0);
+        const sz = lw <= 16 ? 150 : lw <= 24 ? 124 : lw <= 34 ? 100 : lw <= 46 ? 82 : lw <= 60 ? 68 : 56;
+        return root('<div style="margin:auto 0;text-align:center;">' + ls.map((r, i) => '<div data-pt="1" style="font-size:' + fs(sz) + ';line-height:1.14;margin-bottom:' + px(18) + ';' + (i ? rowCss(i - 1) : '') + '">' +
+          (r.label ? '<span style="font-family:var(--font-grotesque);font-size:' + fs(Math.round(sz * 0.5)) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + (i ? labC(i - 1, lc) : lc) + ';">' + nx(r.label) + '</span> ' : '') +
+          em(r.text, i ? emC(i - 1) : emTitle) + '</div>').join('') + '</div>' + logo(white, 'calc(50% - ' + px(31) + ')', pad + 'px'));
+      }
     ];
     // Layouts 1 and 4 are built around label/value rows. With no rows, 1 leaves
     // half the screen empty and 4 renders the same as 2, so a statement screen
     // (a *SCREEN line, or a one-line note in Step 4) cycles only these three.
-    if (!rows.length) { const ORDER = [3, 0, 2]; return L[ORDER[attempt % ORDER.length]](); }
-    const lblRows = rows.filter(r => r.label).length, base = (rows.length >= 3 && lblRows >= 2) ? 2 : rows.length >= 3 ? 5 : 0;
+    if (!rows.length) { const ORDER = [3, 6, 0, 2]; return L[ORDER[attempt % ORDER.length]](); }
+    const lblRows = rows.filter(r => r.label).length;
+    // Separated lines are the opening layout for a statement screen: two to
+    // five whole sentences, none of them a labelled row. That is a preacher's
+    // screen rather than a set of event details, and it is the shape every
+    // other layout gets wrong, because all six read line one as a title and
+    // set it two or three times the size of the rest. The sentence ending is
+    // what tells the two apart: a run-sheet row and "Where: Lake Hall" do not
+    // end in a full stop, and whole statements nearly always do.
+    const stmt = !lblRows && rows.length <= 4 && [title].concat(rows.map(r => r.text)).every(l => /[.!?]["')\u2019\u201d]?$/.test(bare(l)));
+    const base = stmt ? 6 : (rows.length >= 3 && lblRows >= 2) ? 2 : rows.length >= 3 ? 5 : 0;
     // The centred layout (index 3) has no row structure to anchor a highlight —
     // a dimmed centred list reads as a rendering fault, so a build cycles past
     // it. A build of labelled rows starts on the ladder, which is what it is
     // for. With no sequence the ring is every layout in the old order.
-    const ring = seq ? [0, 1, 2, 4, 5] : [0, 1, 2, 3, 4, 5];
+    // Separated lines sit out a build for the same reason as the centred
+    // layout, and one of its own: line one is not a row, so there is no step
+    // that could light it.
+    const ring = seq ? [0, 1, 2, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
     const bi = ring.indexOf(seq && lblRows >= 2 && rows.length >= 3 ? 4 : base);
     return L[ring[((bi < 0 ? 0 : bi) + attempt) % ring.length]]();
   }
@@ -1559,6 +1606,7 @@ class Component extends DCLogic {
     el._paintKey = key; this.fitScreen(el);
   }
   axRef = el => { this.axEl = el; this.syncAx(); };
+  axTaRef = el => { this.axTa = el; };
   axBoxRef = el => {
     this.axRo && this.axRo.disconnect();
     if (!el) return;
@@ -1798,7 +1846,7 @@ class Component extends DCLogic {
   }
   toggleMenu = () => { if (this.state.exporting != null) return; this.setState(s => ({ menu: !s.menu, pulse: false })); };
   closeMenu = () => this.setState({ menu: false });
-  onKey = e => { if (e.key === 'Escape' && this.state.seasonOpen) this.setState({ seasonOpen: false }); if (e.key === 'Escape' && this.state.menu) this.setState({ menu: false }); if (e.key === 'Escape' && this.state.illus) this.setState({ illus: false }); if (e.key === 'Escape' && this.state.tips) this.setState({ tips: false }); if (e.key === 'Escape' && this.state.zoom) this.setState({ zoom: null }); if ((e.key === 'b' || e.key === 'B') && (e.metaKey || e.ctrlKey) && !e.altKey && this.ta && document.activeElement === this.ta) { e.preventDefault(); this.toggleBold(); } };
+  onKey = e => { if (e.key === 'Escape' && this.state.seasonOpen) this.setState({ seasonOpen: false }); if (e.key === 'Escape' && this.state.menu) this.setState({ menu: false }); if (e.key === 'Escape' && this.state.illus) this.setState({ illus: false }); if (e.key === 'Escape' && this.state.tips) this.setState({ tips: false }); if (e.key === 'Escape' && this.state.zoom) this.setState({ zoom: null }); if ((e.key === 'b' || e.key === 'B') && (e.metaKey || e.ctrlKey) && !e.altKey && this.ta && document.activeElement === this.ta) { e.preventDefault(); this.toggleBold(); } if ((e.key === 'b' || e.key === 'B') && (e.metaKey || e.ctrlKey) && !e.altKey && this.axTa && document.activeElement === this.axTa) { e.preventDefault(); this.axToggleBold(); } };
   exportPng = () => this.exportAs('png');
   exportPptx = () => this.exportAs('pptx');
   exportAll = () => this.exportAs('png');
@@ -1849,7 +1897,9 @@ class Component extends DCLogic {
   ppRuns(el, cs) {
     const PT = v => Math.round(v * 0.75 * 100) / 100, out = [];
     const push = (txt, st) => {
-      if (!String(txt).trim()) return;
+      // A space between two spans is a text node of its own. Dropped, the
+      // words either side of an emphasis run close up into one.
+      if (!String(txt).trim()) { if (out.length && String(txt).length) out[out.length - 1].text += ' '; return; }
       const col = this.cssRGB(st.color), ls = parseFloat(st.letterSpacing) || 0;
       out.push({ text: /upper/i.test(st.textTransform) ? String(txt).toUpperCase() : String(txt), options: { fontFace: this.ppFont(st.fontFamily), fontSize: PT(parseFloat(st.fontSize) || 16), color: col ? col.hex : '000000', charSpacing: ls ? PT(ls) : 0, breakLine: false } });
     };
@@ -2270,11 +2320,10 @@ class Component extends DCLogic {
   };
   // Highlighting works on the selection, or on the word under the caret when
   // there is none, so nobody has to type or count asterisks.
-  toggleBold = () => {
-    const ta = this.ta; if (!ta) return;
-    const text = this.state.text;
-    let a = ta.selectionStart, b = ta.selectionEnd;
-    if (a == null || b == null) return;
+  // The marker pass on its own, so Step 3's box and Step 4's notes cannot
+  // drift apart: one keystroke, one ** **, one way to take it off again.
+  boldMark(text, a, b) {
+    if (a == null || b == null) return null;
     if (a === b) {
       while (a > 0 && /\S/.test(text[a - 1])) a--;
       while (b < text.length && /\S/.test(text[b])) b++;
@@ -2282,20 +2331,27 @@ class Component extends DCLogic {
     const spans = []; const re = /\*\*([\s\S]*?)\*\*/g; let m;
     while ((m = re.exec(text))) spans.push([m.index, m.index + m[0].length]);
     const hit = spans.find(s => a >= s[0] && b <= s[1]);
-    let nt, na, nb;
     if (hit) {
-      nt = text.slice(0, hit[0]) + text.slice(hit[0] + 2, hit[1] - 2) + text.slice(hit[1]);
-      na = Math.max(hit[0], a - 2); nb = Math.max(na, Math.min(b, hit[1] - 4) - 2);
-    } else {
-      while (a < b && /\s/.test(text[a])) a++;
-      while (b > a && /\s/.test(text[b - 1])) b--;
-      if (a === b) return;
-      nt = text.slice(0, a) + '**' + text.slice(a, b) + '**' + text.slice(b);
-      na = a + 2; nb = b + 2;
+      const na = Math.max(hit[0], a - 2);
+      return { text: text.slice(0, hit[0]) + text.slice(hit[0] + 2, hit[1] - 2) + text.slice(hit[1]), a: na, b: Math.max(na, Math.min(b, hit[1] - 4) - 2) };
     }
+    while (a < b && /\s/.test(text[a])) a++;
+    while (b > a && /\s/.test(text[b - 1])) b--;
+    if (a === b) return null;
+    return { text: text.slice(0, a) + '**' + text.slice(a, b) + '**' + text.slice(b), a: a + 2, b: b + 2 };
+  }
+  toggleBold = () => {
+    const ta = this.ta, r = ta && this.boldMark(this.state.text, ta.selectionStart, ta.selectionEnd);
+    if (!r) return;
     this._hlMark = null;
-    this.setState({ text: nt });
-    setTimeout(() => { const t = this.ta; if (!t) return; t.focus(); t.setSelectionRange(na, nb); this.paintHl(); }, 0);
+    this.setState({ text: r.text });
+    setTimeout(() => { const t = this.ta; if (!t) return; t.focus(); t.setSelectionRange(r.a, r.b); this.paintHl(); }, 0);
+  };
+  axToggleBold = () => {
+    const ta = this.axTa, r = ta && this.boldMark(this.state.ax.notes || '', ta.selectionStart, ta.selectionEnd);
+    if (!r) return;
+    this.axSet({ notes: r.text, msg: '', err: '', undo: null });
+    setTimeout(() => { const t = this.axTa; if (!t) return; t.focus(); t.setSelectionRange(r.a, r.b); }, 0);
   };
   syncHl = () => {
     const ta = this.ta, hl = this.hl; if (!ta || !hl) return;
@@ -2395,7 +2451,7 @@ class Component extends DCLogic {
       slides, empty: !slides.length, notAdded, hasNotAdded: !!notAdded.length, notAddedCount: notAdded.length + (notAdded.length === 1 ? ' line' : ' lines'), title: this.state.title, onTitle: this.onTitle, toggleTitle: this.toggleTitle, hasTitle: !!(this.state.showTitle && this.state.title.trim()), titleOn: !!this.state.showTitle, tglBg: this.state.showTitle ? '#5d1fec' : '#d9d6cc', tglX: this.state.showTitle ? '20px' : '2px', shuffle: this.shuffle, traditional: this.traditional, taRef: this.taRef, hlRef: this.hlRef, toggleBold: this.toggleBold, ...this.dimVals(), sizeOptions: this.sizeOptions(), sizeChoices: this.sizeChoices(), sizeVal: this.state.size || 'std', onSize: this.onSize, ...this.stepVals(), tipsOn: !!this.state.tips, openTips: this.openTips, closeTips: this.closeTips, showZoom: !!this.state.zoom, closeZoom: this.closeZoom, openZoomAx: this.openZoomAx, zoomBoxRef: this.zoomBoxRef, zoomRef: this.zoomRef, zoomScale: (this.state.zoomW || 1000) / this.dims().W, aspectNum: this.dims().W / this.dims().H, hasOrder: !!this.state.order, resetOrder: this.resetOrder, showExample: !!this.state.showExample, showIllus: !!this.state.illus, openIllus: this.openIllus, closeIllus: this.closeIllus, exampleRows: this.exampleRows(), openExample: this.openExample, closeExample: this.closeExample, stop: this.stop, text: this.state.text, error: this.state.error,
       maxLines: this.props.maxLines ?? 5,
       summary: slides.length ? `${slides.length} screens` + (passages ? ` from ${passages} passage${passages === 1 ? '' : 's'}` : '') + (nExtra ? `, ${nExtra} illustration` : '') : '',
-      axNotes: ax.notes || '', axOnNotes: this.axOnNotes, axRegen: this.axRegen, axClear: this.axClear, axTidy: this.axTidy, axTidyLabel: ax.undo == null ? 'Tidy notes' : 'Undo tidy', axTidyStyle: { padding: '8px 14px', border: '1px solid ' + ((ax.notes || '').trim() ? '#000' : 'rgba(0,0,0,0.25)'), borderRadius: 999, background: '#fff', color: (ax.notes || '').trim() ? '#000' : 'rgba(0,0,0,0.45)', fontFamily: 'var(--font-sans)', fontSize: 14, cursor: 'pointer' }, axAdd: this.axAdd, axErr: ax.err || '', axMsg: ax.msg || '', axReady: !!(ax.notes || '').trim(), axBoxRef: this.axBoxRef, axRef: this.axRef, axScale: (this.state.axW || 380) / this.dims().W, axWhere: ax.where || 'after', axOnWhere: this.axOnWhere, axTarget: axTg.some(o => o.v === ax.target) ? ax.target : (axTg.length ? axTg[axTg.length - 1].v : ''), axOnTarget: this.axOnTarget, axTargets: axTg,
+      axNotes: ax.notes || '', axOnNotes: this.axOnNotes, axTaRef: this.axTaRef, axToggleBold: this.axToggleBold, axRegen: this.axRegen, axClear: this.axClear, axTidy: this.axTidy, axTidyLabel: ax.undo == null ? 'Tidy notes' : 'Undo tidy', axTidyStyle: { padding: '8px 14px', border: '1px solid ' + ((ax.notes || '').trim() ? '#000' : 'rgba(0,0,0,0.25)'), borderRadius: 999, background: '#fff', color: (ax.notes || '').trim() ? '#000' : 'rgba(0,0,0,0.45)', fontFamily: 'var(--font-sans)', fontSize: 14, cursor: 'pointer' }, axAdd: this.axAdd, axErr: ax.err || '', axMsg: ax.msg || '', axReady: !!(ax.notes || '').trim(), axBoxRef: this.axBoxRef, axRef: this.axRef, axScale: (this.state.axW || 380) / this.dims().W, axWhere: ax.where || 'after', axOnWhere: this.axOnWhere, axTarget: axTg.some(o => o.v === ax.target) ? ax.target : (axTg.length ? axTg[axTg.length - 1].v : ''), axOnTarget: this.axOnTarget, axTargets: axTg,
       axCanSeq: this.axRows() >= 2, axSeqOn: !!this.axSeq(), axSeqOff: !this.axSeq(), axSeqMode: ax.seqMode || 'highlight', axToggleSeq: this.axToggleSeq, axOnSeqMode: this.axOnSeqMode, axStepPrev: this.axStepPrev, axStepNext: this.axStepNext,
       axSeqTglBg: this.axSeq() ? '#5d1fec' : '#d9d6cc', axSeqTglX: this.axSeq() ? '20px' : '2px', axSeqWord: this.axSeq() ? 'On' : 'Off', axSeqWordFg: this.axSeq() ? '#5d1fec' : '#555', axStepLabel: 'Step ' + (this.axStep() + 1) + ' of ' + this.axRows(),
       undoOn: !!this.state.undo, undoLabel: this.state.undo ? this.state.undo.label : '', undoDelete: this.undoDelete, menuOpen: !!this.state.menu, toggleMenu: this.toggleMenu, closeMenu: this.closeMenu, exportPng: this.exportPng, exportPptx: this.exportPptx, exportAnim: this.state.pulse && ex == null && slides.length ? 'fcPulse 2s ease-out infinite' : 'none', exportOpacity: ex != null || !slides.length ? 0.5 : 1, exportLabel: ex == null ? 'Download screens' : `Exporting ${ex}/${slides.length}…`, exportDisabled: ex != null || !slides.length,

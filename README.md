@@ -70,7 +70,25 @@ A line marked `*SCREEN` becomes a screen with no reference. Those slides carry a
 
 ## Illustration Screens (Step 4)
 
-Step 4 turns one set of pasted notes into a basic information screen to insert into a sermon, with no AI service or API key. The tool reads the notes (first line is the title, `Label: value` lines and lines starting with a time such as `7pm` become labelled rows) and lays them out in one of six layouts using the Futures fonts and colour pairings. Regenerate cycles to the next layout and colour pairing. The screen can be added before or after any slide, and is exported with the other screens as a PNG or in the PowerPoint file.
+Step 4 turns one set of pasted notes into a basic information screen to insert into a sermon, with no AI service or API key. The tool reads the notes (first line is the title, `Label: value` lines and lines starting with a time such as `7pm` become labelled rows) and lays them out in one of seven layouts using the Futures fonts and colour pairings. Regenerate cycles to the next layout and colour pairing. The screen can be added before or after any slide, and is exported with the other screens as a PNG or in the PowerPoint file.
+
+### Separated lines, and the words that stand out
+
+Six of the seven layouts read line one as the title and set it two or three times the size of everything under it. That is right for an agenda or a set of event details and wrong for a preacher's statement screen, where every line carries the same weight:
+
+```
+Yesterday he **did.**
+Today he **is.**
+Forever he **will.**
+```
+
+The seventh layout sets those lines at one size, centred, one under the next, with the ray mark beneath them. It is chosen on its own when the notes have no labelled rows, run to four lines or fewer, and every line ends as a sentence — a run sheet and `Where: Lake Hall` do not end in a full stop, so they still open on the layout they always did. Regenerate reaches it from any notes, and leaves it again on the next press.
+
+`**word**` paints a word in the pairing's accent colour, on any of the seven layouts and on the title as well as the rows. It is the same marker Step 3 writes on a scripture screen, and Step 4 now has the same **Highlight words** button and the same Ctrl/Cmd + B: select a word, or leave the caret in one, and press. Press again to take it off.
+
+Three things the colour has to do for itself. A row a build has dimmed dims its emphasis with it, or the greyed-out rows would keep a bright word in them. A line set on an accent panel emphasises in the screen's background colour instead, because it cannot stand out in the colour it is sitting on. And a title already set in the accent (the black pairings) emphasises in the body colour, for the same reason.
+
+The markers are counted out of every length the renderer measures — `**` is four characters that never reach the screen, and left in they shrank a line for carrying emphasis. In the PowerPoint file each emphasised run comes out as its own run with its own colour, so the operator can still fix a typo in place.
 
 ### Build step by step
 
