@@ -1493,7 +1493,25 @@ class Component extends DCLogic {
   }
   fitScreen(el) {
     const r = el && el.querySelector('.screen'); if (!r) return;
-    let s = 1; r.style.setProperty('--s', '1');
+    r.style.setProperty('--s', '1');
+    // A title on a colour panel sits in a third of the screen, and the word
+    // that will not fit across it was being broken in half by the root's
+    // overflow-wrap: the ladder went out reading YESTE / RDAY down its side.
+    // The loop underneath could not see it, because a broken word overflows
+    // nothing. So these titles keep their words whole and shrink on their own
+    // until the longest one fits the column, before the screen is measured
+    // for height. Type scales linearly, so the first step is the ratio itself
+    // and the rest only settle it. Breaking is kept as the last resort, for
+    // the word no size would fit.
+    Array.prototype.forEach.call(r.querySelectorAll('[data-fitw]'), n => {
+      n.style.setProperty('--w', '1'); n.style.overflowWrap = 'normal';
+      if (n.scrollWidth <= n.clientWidth + 1) return;
+      let w = Math.max(0.3, (n.clientWidth - 1) / n.scrollWidth);
+      n.style.setProperty('--w', w.toFixed(3));
+      for (let i = 0; i < 8 && w > 0.3 && n.scrollWidth > n.clientWidth + 1; i++) { w *= 0.97; n.style.setProperty('--w', w.toFixed(3)); }
+      if (n.scrollWidth > n.clientWidth + 1) n.style.overflowWrap = 'break-word';
+    });
+    let s = 1;
     for (let i = 0; i < 16 && s > 0.3 && (r.scrollHeight > r.clientHeight + 1 || r.scrollWidth > r.clientWidth + 1); i++) { s *= 0.92; r.style.setProperty('--s', s.toFixed(3)); }
   }
   // A sequenced screen renders once per step: same layout, same scale, one
@@ -1503,7 +1521,7 @@ class Component extends DCLogic {
   renderExtra(m, attempt, D, pairName, seq, step) {
     if (!m) return '';
     const PP = this.pairs(), P = PP[pairName] || PP['Violet / Lemon'] || Component.PAIRS['Violet / Lemon'], bg = P[0], text = P[1], accent = P[2], k = D.k;
-    const esc = s => this.xmlText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), fs = n => 'calc(' + Math.round(n * k) + 'px * var(--s))', px = n => Math.round(n * k) + 'px';
+    const esc = s => this.xmlText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), fs = n => 'calc(' + Math.round(n * k) + 'px * var(--s))', fsw = n => 'calc(' + Math.round(n * k) + 'px * var(--s) * var(--w, 1))', px = n => Math.round(n * k) + 'px';
     const lum = hex => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255; };
     const ink = hex => lum(hex) > 0.6 ? '#000' : '#fff', rgba = (hex, a) => { const h = hex.replace('#', ''), f = h.length === 3 ? h.split('').map(c => c + c).join('') : h, v = [0, 2, 4].map(i => parseInt(f.slice(i, i + 2), 16)); return 'rgba(' + v.join(',') + ',' + a + ')'; };
     const lc = Math.abs(lum(accent) - lum(bg)) < 0.35 ? text : accent, titleColor = bg === '#000' ? accent : text, pad = Math.round(110 * k), side = D.wide ? Math.round(D.W * 0.12) : Math.round(150 * k);
@@ -1540,12 +1558,12 @@ class Component extends DCLogic {
     const rowStack = (c, size) => rows.map((r, i) => '<div style="margin-bottom:' + px(26) + ';' + rowCss(i) + '">' + (r.label ? lab(r.label, labC(i, c)) : '') + '<div data-pt="1" style="font-size:' + fs(size) + ';line-height:1.15;">' + em(r.text, emC(i)) + '</div></div>').join('');
     const logo = (white, left, bottom) => '<img src="' + this.rayUrl(white) + '" alt="" style="position:absolute;left:' + left + ';bottom:' + bottom + ';width:' + px(62) + ';height:' + px(64) + ';">';
     const root = (inner, pads) => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:flex;flex-direction:column;padding:' + (pads || (pad + 'px ' + side + 'px ' + (pad + Math.round(110 * k)) + 'px')) + ';">' + inner + '</div>';
-    const h1 = (size, c, extra, ec) => '<h1 data-pt="1" style="margin:0;font-weight:300;font-size:' + fs(size) + ';line-height:1.04;color:' + c + ';' + (extra || '') + '">' + em(title, ec || emTitle) + '</h1>';
+    const h1 = (size, c, extra, ec, w) => '<h1 data-pt="1"' + (w ? ' data-fitw="1"' : '') + ' style="margin:0;font-weight:300;font-size:' + (w ? fsw(size) : fs(size)) + ';line-height:1.04;color:' + c + ';' + (extra || '') + '">' + em(title, ec || emTitle) + '</h1>';
     const white = text === '#fff';
     const L = [
       () => root('<div style="margin:auto 0;">' + h1(tsz, titleColor, 'margin-bottom:' + px(48) + ';') + rowStack(lc, 64) + '</div>' + logo(white, side + 'px', pad + 'px')),
       () => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:grid;grid-template-columns:46% 54%;">' +
-        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.72), ink(accent), '', emAcc) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
+        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.72), ink(accent), '', emAcc, 1) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
         '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;"><div style="margin:auto 0;">' + rowStack(lc, 64) + '</div></div></div>',
       () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(40) + ';') + '<div>' + rows.map((r, i) => '<div data-pb="1" style="display:grid;grid-template-columns:30% 1fr;gap:' + px(40) + ';padding:' + px(22) + ' 0;border-top:2px solid ' + rgba(text, 0.35) + ';' + rowCss(i) + '"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + nx(r.label) + '</div><div data-pt="1" style="font-size:' + fs(64) + ';line-height:1.15;">' + em(r.text, emC(i)) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px')),
       () => root('<div style="margin:auto 0;text-align:center;">' + h1(tsz, titleColor) + '<div data-ps="1" style="width:' + px(140) + ';height:' + px(8) + ';background:' + lc + ';margin:' + px(44) + ' auto;"></div>' + rows.map((r, i) => '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.2;margin-bottom:' + px(14) + ';' + rowCss(i) + '">' + (r.label ? '<span style="font-family:var(--font-grotesque);font-size:' + fs(34) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + nx(r.label) + '</span> ' : '') + em(r.text, emC(i)) + '</div>').join('') + '</div>' + logo(white, 'calc(50% - ' + px(31) + ')', pad + 'px')),
@@ -1554,7 +1572,7 @@ class Component extends DCLogic {
       // shape for a build, because the title never moves and the eye has a
       // fixed row to come back to.
       () => '<div class="screen" style="--s:1;position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;background:' + bg + ';color:' + text + ';font-family:var(--font-display);font-weight:300;overflow-wrap:break-word;display:grid;grid-template-columns:34% 66%;">' +
-        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.62), ink(accent), '', emAcc) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
+        '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px ' + (pad + Math.round(110 * k)) + 'px;display:flex;flex-direction:column;position:relative;"><div style="margin:auto 0;">' + h1(Math.round(tsz * 0.62), ink(accent), '', emAcc, 1) + '</div>' + logo(ink(accent) === '#fff', Math.round(side * 0.6) + 'px', pad + 'px') + '</div>' +
         '<div style="padding:' + pad + 'px ' + Math.round(side * 0.6) + 'px;display:flex;flex-direction:column;">' + rows.map((r, i) => '<div data-pb="1" style="flex:1 1 0;display:grid;grid-template-columns:24% 1fr;align-items:center;gap:' + px(24) + ';' + (i ? 'border-top:1px solid ' + rgba(text, 0.18) + ';' : '') + rowCss(i) + '"><div data-pt="1" style="font-family:var(--font-grotesque);font-weight:300;font-size:' + fs(36) + ';letter-spacing:0.2em;text-transform:uppercase;color:' + labC(i, lc) + ';">' + nx(r.label) + '</div><div data-pt="1" style="font-size:' + fs(72) + ';line-height:1.08;">' + em(r.text, emC(i)) + '</div></div>').join('') + '</div></div>',
       () => root(h1(Math.min(tsz, 120), titleColor, 'margin-bottom:' + px(36) + ';') + '<div>' + rows.map((r, i) => '<div data-ps="1" style="background:' + accent + ';color:' + ink(accent) + ';padding:' + px(22) + ' ' + px(36) + ';margin-bottom:' + px(14) + ';' + blockCss(i) + '">' + (r.label ? lab(r.label, labB(i, ink(accent))) : '') + '<div data-pt="1" style="font-size:' + fs(60) + ';line-height:1.15;">' + em(r.text, st(i) === 'dim' ? dimC : emAcc) + '</div></div>').join('') + '</div>' + logo(white, side + 'px', pad + 'px')),
       // Separated lines. The one layout that does not read line one as a

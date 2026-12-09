@@ -90,6 +90,10 @@ Three things the colour has to do for itself. A row a build has dimmed dims its 
 
 The markers are counted out of every length the renderer measures — `**` is four characters that never reach the screen, and left in they shrank a line for carrying emphasis. In the PowerPoint file each emphasised run comes out as its own run with its own colour, so the operator can still fix a typo in place.
 
+### Titles on a colour panel
+
+Two layouts park the title on a panel a third to a half of the screen wide. A word too long to cross that column used to be broken in half by the root's `overflow-wrap`, so the ladder went out reading `YESTE / RDAY` down its side, and the fit loop never caught it: a broken word overflows nothing, so there was nothing to measure. Those titles now keep their words whole and shrink on their own, through a `--w` of their own inside the screen's `--s`, until the longest word fits the column — then the screen is measured for height as before. Type scales linearly, so the first step is the ratio itself and the rest only settle it. Breaking is kept as the last resort, for the word no size would fit. The rows keep their own size throughout; only the title moves.
+
 ### Build step by step
 
 A screen with two or more rows can be built one row at a time, so a point lands as the preacher reaches it rather than sitting on the wall from the first word. Tick **Build this screen step by step** and the one screen becomes one screen per row — same layout, same colours, same type size, one row lit. They go into the slide list as ordinary numbered slides (`Illustration screen 3 of 6`) and export as ordinary PNGs or PowerPoint slides, so the preacher clicks through them exactly like every other slide. There is nothing live to run and nothing for ProPresenter or EasyWorship to support.
